@@ -1,5 +1,8 @@
 import 'package:adhan/adhan.dart';
+import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import '../../data/models/islamic_event.dart';
+import '../services/storage_service.dart';
 
 class PrayerEngine {
   static CalculationParameters _getParams(String method, String asrMethod) {
@@ -39,7 +42,76 @@ class PrayerEngine {
     return params;
   }
 
+  static DateTime? _parseManualTime(DateTime date, String? timeStr) {
+    if (timeStr == null || timeStr.trim().isEmpty || timeStr == '--:--') return null;
+    try {
+      final cleanStr = timeStr.trim().replaceAll(RegExp(r'\s+'), ' ');
+      int hour = 0;
+      int minute = 0;
+      
+      final amPmRegex = RegExp(r'^(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)$', caseSensitive: false);
+      final militaryRegex = RegExp(r'^(\d{1,2}):(\d{2})$');
+      
+      if (amPmRegex.hasMatch(cleanStr)) {
+        final match = amPmRegex.firstMatch(cleanStr)!;
+        hour = int.parse(match.group(1)!);
+        minute = int.parse(match.group(2)!);
+        final amPm = match.group(3)!.toUpperCase();
+        if (amPm == 'PM' && hour < 12) {
+          hour += 12;
+        } else if (amPm == 'AM' && hour == 12) {
+          hour = 0;
+        }
+      } else if (militaryRegex.hasMatch(cleanStr)) {
+        final match = militaryRegex.firstMatch(cleanStr)!;
+        hour = int.parse(match.group(1)!);
+        minute = int.parse(match.group(2)!);
+      } else {
+        final format = DateFormat('h:mm a');
+        final dt = format.parse(cleanStr);
+        hour = dt.hour;
+        minute = dt.minute;
+      }
+      
+      return DateTime(date.year, date.month, date.day, hour, minute);
+    } catch (e) {
+      print('Error parsing time string $timeStr: $e');
+      return null;
+    }
+  }
+
+  static DateTime getFajrForDate(DateTime date, Coordinates coordinates, CalculationParameters params) {
+    try {
+      final storage = Get.find<StorageService>();
+      final dateStr = DateFormat('yyyy-MM-dd').format(date);
+      final manualTimes = storage.getManualTimesForDate(dateStr);
+      if (manualTimes != null && manualTimes['fajr'] != null) {
+        final dt = _parseManualTime(date, manualTimes['fajr']);
+        if (dt != null) return dt;
+      }
+    } catch (_) {}
+    final todayComponents = DateComponents(date.year, date.month, date.day);
+    final pTimes = PrayerTimes(coordinates, todayComponents, params);
+    return pTimes.fajr;
+  }
+
+  static DateTime getMaghribForDate(DateTime date, Coordinates coordinates, CalculationParameters params) {
+    try {
+      final storage = Get.find<StorageService>();
+      final dateStr = DateFormat('yyyy-MM-dd').format(date);
+      final manualTimes = storage.getManualTimesForDate(dateStr);
+      if (manualTimes != null && manualTimes['maghrib'] != null) {
+        final dt = _parseManualTime(date, manualTimes['maghrib']);
+        if (dt != null) return dt;
+      }
+    } catch (_) {}
+    final todayComponents = DateComponents(date.year, date.month, date.day);
+    final pTimes = PrayerTimes(coordinates, todayComponents, params);
+    return pTimes.maghrib;
+  }
+
   /// Calculates core and secondary Islamic events chronologically for a specific date.
+  /// Prioritizes manual timetable if available, otherwise falls back to calculated.
   static List<IslamicEvent> generateEventsForDate(
     DateTime date, {
     required double latitude,
@@ -50,27 +122,67 @@ class PrayerEngine {
     final coordinates = Coordinates(latitude, longitude);
     final params = _getParams(method, asrMethod);
 
+    // Check manual timetable
+    DateTime? manualFajr;
+    DateTime? manualSunrise;
+    DateTime? manualZuhr;
+    DateTime? manualAsr;
+    DateTime? manualMaghrib;
+    DateTime? manualIsha;
+    DateTime? manualSehri;
+
+    bool hasManual = false;
+    try {
+      final storage = Get.find<StorageService>();
+      final dateStr = DateFormat('yyyy-MM-dd').format(date);
+      final manualTimes = storage.getManualTimesForDate(dateStr);
+      if (manualTimes != null) {
+        manualFajr = _parseManualTime(date, manualTimes['fajr']);
+        manualSunrise = _parseManualTime(date, manualTimes['sunrise']);
+        manualZuhr = _parseManualTime(date, manualTimes['zuhr']);
+        manualAsr = _parseManualTime(date, manualTimes['asr']);
+        manualMaghrib = _parseManualTime(date, manualTimes['maghrib']);
+        manualIsha = _parseManualTime(date, manualTimes['isha']);
+        manualSehri = _parseManualTime(date, manualTimes['sehri']);
+        
+        if (manualFajr != null &&
+            manualSunrise != null &&
+            manualZuhr != null &&
+            manualAsr != null &&
+            manualMaghrib != null &&
+            manualIsha != null) {
+          hasManual = true;
+        }
+      }
+    } catch (_) {}
+
     final todayComponents = DateComponents(date.year, date.month, date.day);
     final today = PrayerTimes(coordinates, todayComponents, params);
 
-    final tomorrowDate = date.add(const Duration(days: 1));
-    final tomorrowComponents = DateComponents(tomorrowDate.year, tomorrowDate.month, tomorrowDate.day);
-    final tomorrow = PrayerTimes(coordinates, tomorrowComponents, params);
+    final fajr = hasManual ? manualFajr! : today.fajr;
+    final sunrise = hasManual ? manualSunrise! : today.sunrise;
+    final dhuhr = hasManual ? manualZuhr! : today.dhuhr;
+    final asr = hasManual ? manualAsr! : today.asr;
+    final maghrib = hasManual ? manualMaghrib! : today.maghrib;
+    final isha = hasManual ? manualIsha! : today.isha;
+    final sehriEndTime = manualSehri ?? fajr.subtract(const Duration(minutes: 10));
 
+    // For Tahajjud, get yesterday maghrib and tomorrow fajr
     final yesterdayDate = date.subtract(const Duration(days: 1));
-    final yesterdayComponents = DateComponents(yesterdayDate.year, yesterdayDate.month, yesterdayDate.day);
-    final yesterday = PrayerTimes(coordinates, yesterdayComponents, params);
+    final tomorrowDate = date.add(const Duration(days: 1));
 
-    // Dynamic calculations for night-based times (Tahajjud)
+    final yesterdayMaghrib = getMaghribForDate(yesterdayDate, coordinates, params);
+    final tomorrowFajr = getFajrForDate(tomorrowDate, coordinates, params);
+
     // 1. Last night's Tahajjud (runs from late night yesterday/early morning today until today's Fajr)
-    final lastNightDuration = today.fajr.difference(yesterday.maghrib);
-    final lastNightTahajjudStart = yesterday.maghrib.add(
+    final lastNightDuration = fajr.difference(yesterdayMaghrib);
+    final lastNightTahajjudStart = yesterdayMaghrib.add(
       Duration(seconds: (lastNightDuration.inSeconds * 2 ~/ 3)),
     );
 
     // 2. Tonight's Tahajjud (runs from late night today/early morning tomorrow until tomorrow's Fajr)
-    final tonightDuration = tomorrow.fajr.difference(today.maghrib);
-    final tonightTahajjudStart = today.maghrib.add(
+    final tonightDuration = tomorrowFajr.difference(maghrib);
+    final tonightTahajjudStart = maghrib.add(
       Duration(seconds: (tonightDuration.inSeconds * 2 ~/ 3)),
     );
 
@@ -78,24 +190,22 @@ class PrayerEngine {
 
     // Chronological order:
     // 1. Tahajjud Part 1 (from 12:00 AM to Today's Fajr)
-    // If the last night Tahajjud start was yesterday, today's part starts at 12:00 AM and ends at Fajr.
     final todayMidnight = DateTime(date.year, date.month, date.day, 0, 0, 0);
     events.add(IslamicEvent(
       title: 'Tahajjud',
       arabicTitle: 'تهجد',
       icon: '🌌',
       startTime: lastNightTahajjudStart.isBefore(todayMidnight) ? todayMidnight : lastNightTahajjudStart,
-      endTime: today.fajr,
+      endTime: fajr,
       type: EventType.tahajjud,
     ));
 
-    // 2. Sehri Ends (10 minutes before Fajr)
-    final sehriEndTime = today.fajr.subtract(const Duration(minutes: 10));
+    // 2. Sehri Ends
     events.add(IslamicEvent(
       title: 'Sehri Ends',
       arabicTitle: 'سحري',
       icon: '🌙',
-      startTime: sehriEndTime.subtract(const Duration(hours: 1)), // Mock duration of Sehri
+      startTime: sehriEndTime.subtract(const Duration(hours: 1)),
       endTime: sehriEndTime,
       type: EventType.sehriEnds,
     ));
@@ -105,24 +215,24 @@ class PrayerEngine {
       title: 'Fajr',
       arabicTitle: 'الفجر',
       icon: '🕌',
-      startTime: today.fajr,
-      endTime: today.sunrise,
+      startTime: fajr,
+      endTime: sunrise,
       type: EventType.fajr,
     ));
 
     // 4. Sunrise
-    final ishraqStartTime = today.sunrise.add(const Duration(minutes: 15));
+    final ishraqStartTime = sunrise.add(const Duration(minutes: 15));
     events.add(IslamicEvent(
       title: 'Sunrise',
       arabicTitle: 'الشروق',
       icon: '🌅',
-      startTime: today.sunrise,
+      startTime: sunrise,
       endTime: ishraqStartTime,
       type: EventType.sunrise,
     ));
 
     // 5. Ishraq
-    final chashtStartTime = today.sunrise.add(const Duration(minutes: 45));
+    final chashtStartTime = sunrise.add(const Duration(minutes: 45));
     events.add(IslamicEvent(
       title: 'Ishraq',
       arabicTitle: 'إشراق',
@@ -133,7 +243,7 @@ class PrayerEngine {
     ));
 
     // 6. Chasht (Duha)
-    final makruhStartTime = today.dhuhr.subtract(const Duration(minutes: 10));
+    final makruhStartTime = dhuhr.subtract(const Duration(minutes: 10));
     events.add(IslamicEvent(
       title: 'Chasht',
       arabicTitle: 'الضحى',
@@ -149,7 +259,7 @@ class PrayerEngine {
       arabicTitle: 'زوال',
       icon: '⚠️',
       startTime: makruhStartTime,
-      endTime: today.dhuhr,
+      endTime: dhuhr,
       type: EventType.makruh,
     ));
 
@@ -158,18 +268,18 @@ class PrayerEngine {
       title: 'Zuhr',
       arabicTitle: 'الظهر',
       icon: '🕌',
-      startTime: today.dhuhr,
-      endTime: today.asr,
+      startTime: dhuhr,
+      endTime: asr,
       type: EventType.zuhr,
     ));
 
     // 9. Asr (Obligatory Prayer)
-    final sunsetStartTime = today.maghrib.subtract(const Duration(minutes: 5));
+    final sunsetStartTime = maghrib.subtract(const Duration(minutes: 5));
     events.add(IslamicEvent(
       title: 'Asr',
       arabicTitle: 'العصر',
       icon: '🕌',
-      startTime: today.asr,
+      startTime: asr,
       endTime: sunsetStartTime,
       type: EventType.asr,
     ));
@@ -180,7 +290,7 @@ class PrayerEngine {
       arabicTitle: 'الغروب',
       icon: '🌇',
       startTime: sunsetStartTime,
-      endTime: today.maghrib,
+      endTime: maghrib,
       type: EventType.sunset,
     ));
 
@@ -189,18 +299,18 @@ class PrayerEngine {
       title: 'Maghrib',
       arabicTitle: 'المغرب',
       icon: '🕌',
-      startTime: today.maghrib,
-      endTime: today.isha,
+      startTime: maghrib,
+      endTime: isha,
       type: EventType.maghrib,
     ));
 
     // 12. Awwabin
-    final awwabinEndTime = today.isha.subtract(const Duration(minutes: 10));
+    final awwabinEndTime = isha.subtract(const Duration(minutes: 10));
     events.add(IslamicEvent(
       title: 'Awwabin',
       arabicTitle: 'أوابين',
       icon: '🤲',
-      startTime: today.maghrib.add(const Duration(minutes: 15)),
+      startTime: maghrib.add(const Duration(minutes: 15)),
       endTime: awwabinEndTime,
       type: EventType.awwabin,
     ));
@@ -210,12 +320,12 @@ class PrayerEngine {
       title: 'Isha',
       arabicTitle: 'العشاء',
       icon: '🕌',
-      startTime: today.isha,
+      startTime: isha,
       endTime: tonightTahajjudStart,
       type: EventType.isha,
     ));
 
-    // 14. Tahajjud Part 2 (Tonight's Tahajjud, starting from tonight's Tahajjud start time to midnight)
+    // 14. Tahajjud Part 2
     final todayEnd = DateTime(date.year, date.month, date.day, 23, 59, 59);
     events.add(IslamicEvent(
       title: 'Tahajjud',

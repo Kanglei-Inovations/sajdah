@@ -4,6 +4,8 @@ import '../controllers/timetable_controller.dart';
 import '../../../widgets/glass_card.dart';
 import '../../../core/theme/app_theme.dart';
 
+import 'manage_timetable_view.dart';
+
 class TimetableView extends GetView<TimetableController> {
   const TimetableView({super.key});
 
@@ -32,10 +34,43 @@ class TimetableView extends GetView<TimetableController> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-                // Screen Title
-                Text(
-                  'timetable'.tr,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 28),
+                // Screen Title with Manage Button
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'timetable'.tr,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 28),
+                    ),
+                    GestureDetector(
+                      onTap: () => Get.to(() => const ManageTimetableView()),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.primary.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: const Row(
+                          children: [
+                            Icon(Icons.edit_calendar, color: AppColors.primary, size: 16),
+                            SizedBox(width: 6),
+                            Text(
+                              'Manage',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
 

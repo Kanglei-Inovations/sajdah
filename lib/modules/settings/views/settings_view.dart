@@ -46,11 +46,7 @@ class SettingsView extends GetView<SettingsController> {
                 _buildGeneralSettingsCard(context),
                 const SizedBox(height: 24),
 
-                // SECTION 2: Calculation Settings
-                _buildSectionHeader(context, 'Calculation Options', '🧮'),
-                const SizedBox(height: 12),
-                _buildCalculationSettingsCard(context),
-                const SizedBox(height: 24),
+
 
                 // SECTION 3: Notification Alarms
                 _buildSectionHeader(context, 'Prayer Notifications', '🔔'),
@@ -156,47 +152,7 @@ class SettingsView extends GetView<SettingsController> {
     );
   }
 
-  Widget _buildCalculationSettingsCard(BuildContext context) {
-    return GlassCard(
-      borderRadius: 24,
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        children: [
-          // Calc method
-          Obx(() => _buildDropdownRow<String>(
-                context: context,
-                title: 'calc_method'.tr,
-                value: controller.selectedCalcMethod.value,
-                items: controller.calcMethods.map((m) {
-                  return DropdownMenuItem<String>(
-                    value: m,
-                    child: Text(m),
-                  );
-                }).toList(),
-                onChanged: (val) {
-                  if (val != null) controller.changeCalcMethod(val);
-                },
-              )),
-          const Divider(indent: 16, endIndent: 16, height: 1),
-          // Asr Shadow
-          Obx(() => _buildDropdownRow<String>(
-                context: context,
-                title: 'Asr Shadow Rule',
-                value: controller.selectedAsrMethod.value,
-                items: controller.asrMethods.map((m) {
-                  return DropdownMenuItem<String>(
-                    value: m,
-                    child: Text(m == 'Hanafi' ? 'Hanafi (Double Shadow)' : 'Shafi/Standard (Single Shadow)'),
-                  );
-                }).toList(),
-                onChanged: (val) {
-                  if (val != null) controller.changeAsrMethod(val);
-                },
-              )),
-        ],
-      ),
-    );
-  }
+
 
   Widget _buildNotificationSettingsCard(BuildContext context) {
     final prayers = ['Fajr', 'Zuhr', 'Asr', 'Maghrib', 'Isha'];

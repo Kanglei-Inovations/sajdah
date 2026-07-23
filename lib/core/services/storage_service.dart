@@ -76,4 +76,24 @@ class StorageService extends GetxService {
   void saveTrackingForDate(String dateStr, Map<String, dynamic> data) {
     _box.write('tracking_$dateStr', data);
   }
+
+  // Manual Timetable storage
+  // Key format: 'manual_timetable'
+  // Value: Map of 'yyyy-MM-dd' -> Map of prayer times
+  Map<String, dynamic> get manualTimetable => _box.read('manual_timetable') ?? {};
+  
+  void saveManualTimetable(Map<String, dynamic> timetable) {
+    _box.write('manual_timetable', timetable);
+  }
+
+  Map<String, String>? getManualTimesForDate(String dateStr) {
+    final timetable = manualTimetable;
+    if (timetable.containsKey(dateStr)) {
+      final val = timetable[dateStr];
+      if (val is Map) {
+        return val.map((k, v) => MapEntry(k.toString(), v.toString()));
+      }
+    }
+    return null;
+  }
 }
