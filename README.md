@@ -87,7 +87,7 @@ lib/
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/sajdah.git
+git clone https://github.com/Kanglei-Inovations/sajdah.git
 
 # Navigate to project directory
 cd sajdah
@@ -104,7 +104,7 @@ flutter run
 ## 📦 Build Release APK
 
 ```bash
-# Build split signed Release APKs
+# Build split signed Release APKs (~35 MB per device architecture)
 flutter build apk --split-per-abi --release
 ```
 
@@ -112,7 +112,8 @@ flutter build apk --split-per-abi --release
 
 ## 📥 Download Latest APK
 
-[Download Latest Release APK](https://github.com/YOUR_USERNAME/sajdah/releases/latest/download/app-release.apk)
+[Download Latest Release APK](https://github.com/Kanglei-Inovations/sajdah/releases/latest/download/app-release.apk)
+
 
 ---
 
