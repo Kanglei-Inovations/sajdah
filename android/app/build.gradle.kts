@@ -53,7 +53,19 @@ android {
         }
     }
 
+    applicationVariants.all {
+        outputs.all {
+            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            val abi = output.getFilter(com.android.build.OutputFile.ABI)
+            if (abi != null) {
+                output.outputFileName = "Sajdah-$abi-v1.0.0.apk"
+            } else {
+                output.outputFileName = "Sajdah-v1.0.0.apk"
+            }
+        }
+    }
 }
+
 
 
 
