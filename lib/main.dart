@@ -33,10 +33,12 @@ void main() async {
       break;
   }
 
-  runApp(MyApp(
-    initialThemeMode: initialThemeMode,
-    initialLanguageCode: storage.languageCode,
-  ));
+  runApp(
+    MyApp(
+      initialThemeMode: initialThemeMode,
+      initialLanguageCode: storage.languageCode,
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -54,7 +56,7 @@ class MyApp extends StatelessWidget {
     return GetMaterialApp(
       title: 'Sajdah',
       debugShowCheckedModeBanner: false,
-      
+
       // Theme settings
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

@@ -16,10 +16,9 @@ void main() {
     Get.put(PrayerRepository());
 
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp(
-      initialThemeMode: ThemeMode.dark,
-      initialLanguageCode: 'en',
-    ));
+    await tester.pumpWidget(
+      const MyApp(initialThemeMode: ThemeMode.dark, initialLanguageCode: 'en'),
+    );
 
     // Verify that the app widget is pumped without errors.
     expect(find.byType(MyApp), findsOneWidget);
@@ -35,6 +34,3 @@ void main() {
     Get.reset();
   });
 }
-
-
-

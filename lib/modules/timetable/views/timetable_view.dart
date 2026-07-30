@@ -40,23 +40,32 @@ class TimetableView extends GetView<TimetableController> {
                   children: [
                     Text(
                       'timetable'.tr,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 28),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.copyWith(fontSize: 28),
                     ),
                     GestureDetector(
                       onTap: () => Get.to(() => const ManageTimetableView()),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.15),
+                          color: AppColors.primary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: AppColors.primary.withOpacity(0.3),
+                            color: AppColors.primary.withValues(alpha: 0.3),
                             width: 1,
                           ),
                         ),
                         child: const Row(
                           children: [
-                            Icon(Icons.edit_calendar, color: AppColors.primary, size: 16),
+                            Icon(
+                              Icons.edit_calendar,
+                              color: AppColors.primary,
+                              size: 16,
+                            ),
                             SizedBox(width: 6),
                             Text(
                               'Manage',
@@ -88,7 +97,10 @@ class TimetableView extends GetView<TimetableController> {
                     final data = controller.filteredTimetable;
                     if (data.isEmpty) {
                       return const Center(
-                        child: Text('No records found for this query.', style: TextStyle(color: Colors.grey)),
+                        child: Text(
+                          'No records found for this query.',
+                          style: TextStyle(color: Colors.grey),
+                        ),
                       );
                     }
 
@@ -101,8 +113,16 @@ class TimetableView extends GetView<TimetableController> {
                         final date = row['date'] as DateTime;
                         final isToday = row['isToday'] as bool;
                         final today = DateTime.now();
-                        final todayStart = DateTime(today.year, today.month, today.day);
-                        final itemStart = DateTime(date.year, date.month, date.day);
+                        final todayStart = DateTime(
+                          today.year,
+                          today.month,
+                          today.day,
+                        );
+                        final itemStart = DateTime(
+                          date.year,
+                          date.month,
+                          date.day,
+                        );
                         final isPast = itemStart.isBefore(todayStart);
 
                         return Container(
@@ -112,8 +132,13 @@ class TimetableView extends GetView<TimetableController> {
                             border: isToday
                                 ? Border.all(color: AppColors.primary, width: 2)
                                 : (isPast
-                                    ? Border.all(color: Colors.transparent)
-                                    : Border.all(color: AppColors.secondary.withOpacity(0.3), width: 1)),
+                                      ? Border.all(color: Colors.transparent)
+                                      : Border.all(
+                                          color: AppColors.secondary.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                          width: 1,
+                                        )),
                             padding: const EdgeInsets.all(16),
                             child: Opacity(
                               opacity: isPast ? 0.5 : 1.0,
@@ -122,19 +147,30 @@ class TimetableView extends GetView<TimetableController> {
                                 children: [
                                   // Top Card Bar: Day & Date Badge + Today/Upcoming Tag
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Row(
                                         children: [
                                           Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 6,
+                                            ),
                                             decoration: BoxDecoration(
                                               color: isToday
                                                   ? AppColors.primary
                                                   : (isDark
-                                                      ? Colors.white.withOpacity(0.08)
-                                                      : AppColors.primary.withOpacity(0.08)),
-                                              borderRadius: BorderRadius.circular(12),
+                                                        ? Colors.white
+                                                              .withValues(
+                                                                alpha: 0.08,
+                                                              )
+                                                        : AppColors.primary
+                                                              .withValues(
+                                                                alpha: 0.08,
+                                                              )),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
                                             ),
                                             child: Text(
                                               row['dayStr'],
@@ -143,18 +179,30 @@ class TimetableView extends GetView<TimetableController> {
                                                 fontWeight: FontWeight.bold,
                                                 color: isToday
                                                     ? Colors.white
-                                                    : (isDark ? Colors.white : AppColors.textLightPrimary),
+                                                    : (isDark
+                                                          ? Colors.white
+                                                          : AppColors
+                                                                .textLightPrimary),
                                               ),
                                             ),
                                           ),
                                           if (isToday) ...[
                                             const SizedBox(width: 8),
                                             Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 10,
+                                                    vertical: 4,
+                                                  ),
                                               decoration: BoxDecoration(
-                                                color: AppColors.primary.withOpacity(0.2),
-                                                borderRadius: BorderRadius.circular(10),
-                                                border: Border.all(color: AppColors.primary, width: 1),
+                                                color: AppColors.primary
+                                                    .withValues(alpha: 0.2),
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                border: Border.all(
+                                                  color: AppColors.primary,
+                                                  width: 1,
+                                                ),
                                               ),
                                               child: const Text(
                                                 'TODAY ⭐️',
@@ -168,10 +216,16 @@ class TimetableView extends GetView<TimetableController> {
                                           ] else if (!isPast) ...[
                                             const SizedBox(width: 8),
                                             Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 4,
+                                                  ),
                                               decoration: BoxDecoration(
-                                                color: AppColors.secondary.withOpacity(0.15),
-                                                borderRadius: BorderRadius.circular(10),
+                                                color: AppColors.secondary
+                                                    .withValues(alpha: 0.15),
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
                                               ),
                                               child: const Text(
                                                 'UPCOMING',
@@ -189,7 +243,9 @@ class TimetableView extends GetView<TimetableController> {
                                         'Manipur Timetable',
                                         style: TextStyle(
                                           fontSize: 11,
-                                          color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                                          color: isDark
+                                              ? AppColors.textDarkSecondary
+                                              : AppColors.textLightSecondary,
                                         ),
                                       ),
                                     ],
@@ -201,16 +257,62 @@ class TimetableView extends GetView<TimetableController> {
                                     spacing: 8,
                                     runSpacing: 8,
                                     children: [
-                                      _buildTimePill('Sahri', row['sehri'], isDark),
-                                      _buildTimePill('Fajr', row['fajr'], isDark, isObligatory: true),
-                                      _buildTimePill('Sunrise', row['sunrise'], isDark),
-                                      _buildTimePill('Ishraq', row['ishraq'], isDark),
-                                      _buildTimePill('Numit Yungba', row['numit_yungba'], isDark),
-                                      _buildTimePill('Zuhr', row['zuhr'], isDark, isObligatory: true),
-                                      _buildTimePill('Asr', row['asr'], isDark, isObligatory: true),
-                                      _buildTimePill('Makruh', row['makruh'], isDark, isWarning: true),
-                                      _buildTimePill('Maghrib', row['maghrib'], isDark, isObligatory: true),
-                                      _buildTimePill('Isha', row['isha'], isDark, isObligatory: true),
+                                      _buildTimePill(
+                                        'Sahri',
+                                        row['sehri'],
+                                        isDark,
+                                      ),
+                                      _buildTimePill(
+                                        'Fajr',
+                                        row['fajr'],
+                                        isDark,
+                                        isObligatory: true,
+                                      ),
+                                      _buildTimePill(
+                                        'Sunrise',
+                                        row['sunrise'],
+                                        isDark,
+                                      ),
+                                      _buildTimePill(
+                                        'Ishraq',
+                                        row['ishraq'],
+                                        isDark,
+                                      ),
+                                      _buildTimePill(
+                                        'Numit Yungba',
+                                        row['numit_yungba'],
+                                        isDark,
+                                      ),
+                                      _buildTimePill(
+                                        'Zuhr',
+                                        row['zuhr'],
+                                        isDark,
+                                        isObligatory: true,
+                                      ),
+                                      _buildTimePill(
+                                        'Asr',
+                                        row['asr'],
+                                        isDark,
+                                        isObligatory: true,
+                                      ),
+                                      _buildTimePill(
+                                        'Makruh',
+                                        row['makruh'],
+                                        isDark,
+                                        isWarning: true,
+                                      ),
+                                      _buildTimePill(
+                                        'Maghrib',
+                                        row['maghrib'],
+                                        isDark,
+                                        isObligatory: true,
+                                      ),
+                                      _buildTimePill(
+                                        'Isha',
+                                        row['isha'],
+                                        isDark,
+                                        isObligatory: true,
+                                      ),
                                     ],
                                   ),
                                 ],
@@ -230,15 +332,23 @@ class TimetableView extends GetView<TimetableController> {
     );
   }
 
-  Widget _buildTimePill(String title, String? time, bool isDark, {bool isObligatory = false, bool isWarning = false}) {
-    Color bg = isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.04);
+  Widget _buildTimePill(
+    String title,
+    String? time,
+    bool isDark, {
+    bool isObligatory = false,
+    bool isWarning = false,
+  }) {
+    Color bg = isDark
+        ? Colors.white.withValues(alpha: 0.05)
+        : Colors.black.withValues(alpha: 0.04);
     Color textColor = isDark ? Colors.white70 : AppColors.textLightPrimary;
 
     if (isObligatory) {
-      bg = AppColors.primary.withOpacity(0.12);
+      bg = AppColors.primary.withValues(alpha: 0.12);
       textColor = AppColors.primary;
     } else if (isWarning) {
-      bg = Colors.orange.withOpacity(0.12);
+      bg = Colors.orange.withValues(alpha: 0.12);
       textColor = Colors.orange;
     }
 
@@ -256,7 +366,7 @@ class TimetableView extends GetView<TimetableController> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: isObligatory ? FontWeight.bold : FontWeight.normal,
-              color: textColor.withOpacity(0.8),
+              color: textColor.withValues(alpha: 0.8),
             ),
           ),
           Text(
@@ -272,7 +382,6 @@ class TimetableView extends GetView<TimetableController> {
     );
   }
 
-
   Widget _buildMonthSelector(BuildContext context) {
     return GlassCard(
       borderRadius: 18,
@@ -284,14 +393,16 @@ class TimetableView extends GetView<TimetableController> {
             icon: const Icon(Icons.arrow_back_ios, size: 16),
             onPressed: () => controller.changeMonth(-1),
           ),
-          Obx(() => Text(
-                '${controller.monthNames[controller.selectedMonth.value - 1]} ${controller.selectedYear.value}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
-                ),
-              )),
+          Obx(
+            () => Text(
+              '${controller.monthNames[controller.selectedMonth.value - 1]} ${controller.selectedYear.value}',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.arrow_forward_ios, size: 16),
             onPressed: () => controller.changeMonth(1),
@@ -313,12 +424,16 @@ class TimetableView extends GetView<TimetableController> {
           border: InputBorder.none,
           hintText: 'Search by day, date (e.g. 15, Fri)...',
           hintStyle: TextStyle(
-            color: isDark ? AppColors.textDarkSecondary.withOpacity(0.5) : AppColors.textLightSecondary.withOpacity(0.5),
+            color: isDark
+                ? AppColors.textDarkSecondary.withValues(alpha: 0.5)
+                : AppColors.textLightSecondary.withValues(alpha: 0.5),
             fontSize: 14,
           ),
           icon: Icon(
             Icons.search,
-            color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+            color: isDark
+                ? AppColors.textDarkSecondary
+                : AppColors.textLightSecondary,
             size: 20,
           ),
         ),
@@ -327,28 +442,6 @@ class TimetableView extends GetView<TimetableController> {
           fontSize: 15,
         ),
       ),
-    );
-  }
-
-  TextStyle _headerStyle(bool isDark) {
-    return TextStyle(
-      fontWeight: FontWeight.bold,
-      fontSize: 13,
-      color: isDark ? Colors.white : AppColors.textLightPrimary,
-    );
-  }
-
-  TextStyle _cellStyle(bool isToday, bool isDark, {bool isBold = false}) {
-    Color? color;
-    if (isToday) {
-      color = AppColors.primary;
-    } else {
-      color = isDark ? Colors.white70 : AppColors.textLightPrimary;
-    }
-    return TextStyle(
-      fontSize: 13,
-      fontWeight: (isToday || isBold) ? FontWeight.bold : FontWeight.normal,
-      color: color,
     );
   }
 }

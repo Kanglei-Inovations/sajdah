@@ -11,7 +11,7 @@ class SettingsController extends GetxController {
   final RxString selectedCalcMethod = ''.obs;
   final RxString selectedAsrMethod = ''.obs;
   final RxString selectedLocationName = ''.obs;
-  
+
   // Alarms offsets mapping
   final RxMap<String, int> alarms = <String, int>{}.obs;
 
@@ -26,7 +26,14 @@ class SettingsController extends GetxController {
   final List<String> themes = ['light', 'dark', 'auto'];
 
   final List<String> calcMethods = [
-    'Karachi', 'MWL', 'ISNA', 'Egypt', 'Makkah', 'Dubai', 'Singapore', 'Turkey'
+    'Karachi',
+    'MWL',
+    'ISNA',
+    'Egypt',
+    'Makkah',
+    'Dubai',
+    'Singapore',
+    'Turkey',
   ];
 
   final List<String> asrMethods = ['Hanafi', 'Shafi'];

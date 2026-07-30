@@ -16,7 +16,7 @@ class CustomBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     final List<Map<String, dynamic>> items = [
       {'label': 'home'.tr, 'icon': '🏠'},
       {'label': 'qibla'.tr, 'icon': '🧭'},
@@ -25,18 +25,17 @@ class CustomBottomNavBar extends StatelessWidget {
       {'label': 'settings'.tr, 'icon': '⚙'},
     ];
 
-
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       decoration: BoxDecoration(
-        color: isDark 
-            ? AppColors.cardDark.withOpacity(0.8) 
-            : Colors.white.withOpacity(0.85),
+        color: isDark
+            ? AppColors.cardDark.withValues(alpha: 0.8)
+            : Colors.white.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark 
-              ? Colors.white.withOpacity(0.08) 
-              : Colors.white.withOpacity(0.4),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.white.withValues(alpha: 0.4),
           width: 1.5,
         ),
         boxShadow: [
@@ -63,10 +62,13 @@ class CustomBottomNavBar extends StatelessWidget {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
                     curve: Curves.easeInOut,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
-                      color: isSelected 
-                          ? AppColors.primary.withOpacity(0.15) 
+                      color: isSelected
+                          ? AppColors.primary.withValues(alpha: 0.15)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -89,10 +91,14 @@ class CustomBottomNavBar extends StatelessWidget {
                           items[index]['label'],
                           style: TextStyle(
                             fontSize: 11,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                            color: isSelected 
-                                ? AppColors.primary 
-                                : (isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary),
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                            color: isSelected
+                                ? AppColors.primary
+                                : (isDark
+                                      ? AppColors.textDarkSecondary
+                                      : AppColors.textLightSecondary),
                           ),
                         ),
                         // Accent indicator bar
@@ -105,7 +111,7 @@ class CustomBottomNavBar extends StatelessWidget {
                             color: AppColors.secondary,
                             borderRadius: BorderRadius.circular(1.5),
                           ),
-                        )
+                        ),
                       ],
                     ),
                   ),
@@ -118,6 +124,7 @@ class CustomBottomNavBar extends StatelessWidget {
     );
   }
 }
+
 extension EdgeInsetsTop on EdgeInsets {
   static EdgeInsets top(double value) => EdgeInsets.only(top: value);
 }

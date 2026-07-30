@@ -36,7 +36,9 @@ class SettingsView extends GetView<SettingsController> {
                 // Title
                 Text(
                   'settings'.tr,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 28),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontSize: 28),
                 ),
                 const SizedBox(height: 16),
 
@@ -45,8 +47,6 @@ class SettingsView extends GetView<SettingsController> {
                 const SizedBox(height: 12),
                 _buildGeneralSettingsCard(context),
                 const SizedBox(height: 24),
-
-
 
                 // SECTION 3: Notification Alarms
                 _buildSectionHeader(context, 'Prayer Notifications', '🔔'),
@@ -86,44 +86,46 @@ class SettingsView extends GetView<SettingsController> {
   }
 
   Widget _buildGeneralSettingsCard(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return GlassCard(
       borderRadius: 24,
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         children: [
           // Language selector
-          Obx(() => _buildDropdownRow<String>(
-                context: context,
-                title: 'language'.tr,
-                value: controller.selectedLanguage.value,
-                items: controller.languages.map((l) {
-                  return DropdownMenuItem<String>(
-                    value: l['code'],
-                    child: Text(l['name']!),
-                  );
-                }).toList(),
-                onChanged: (val) {
-                  if (val != null) controller.changeLanguage(val);
-                },
-              )),
+          Obx(
+            () => _buildDropdownRow<String>(
+              context: context,
+              title: 'language'.tr,
+              value: controller.selectedLanguage.value,
+              items: controller.languages.map((l) {
+                return DropdownMenuItem<String>(
+                  value: l['code'],
+                  child: Text(l['name']!),
+                );
+              }).toList(),
+              onChanged: (val) {
+                if (val != null) controller.changeLanguage(val);
+              },
+            ),
+          ),
           const Divider(indent: 16, endIndent: 16, height: 1),
           // Theme selector
-          Obx(() => _buildDropdownRow<String>(
-                context: context,
-                title: 'Theme Mode',
-                value: controller.selectedTheme.value,
-                items: controller.themes.map((t) {
-                  return DropdownMenuItem<String>(
-                    value: t,
-                    child: Text(t.capitalizeFirst!),
-                  );
-                }).toList(),
-                onChanged: (val) {
-                  if (val != null) controller.changeTheme(val);
-                },
-              )),
+          Obx(
+            () => _buildDropdownRow<String>(
+              context: context,
+              title: 'Theme Mode',
+              value: controller.selectedTheme.value,
+              items: controller.themes.map((t) {
+                return DropdownMenuItem<String>(
+                  value: t,
+                  child: Text(t.capitalizeFirst!),
+                );
+              }).toList(),
+              onChanged: (val) {
+                if (val != null) controller.changeTheme(val);
+              },
+            ),
+          ),
           const Divider(indent: 16, endIndent: 16, height: 1),
           // Location Selector
           Obx(() {
@@ -151,8 +153,6 @@ class SettingsView extends GetView<SettingsController> {
       ),
     );
   }
-
-
 
   Widget _buildNotificationSettingsCard(BuildContext context) {
     final prayers = ['Fajr', 'Zuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -213,7 +213,7 @@ class SettingsView extends GetView<SettingsController> {
           const Row(
             children: [
               Text('🕌', style: TextStyle(fontSize: 24)),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Text(
                 'Sajdah',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
@@ -226,7 +226,9 @@ class SettingsView extends GetView<SettingsController> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+              color: isDark
+                  ? AppColors.textDarkSecondary
+                  : AppColors.textLightSecondary,
             ),
           ),
           const SizedBox(height: 12),
@@ -245,9 +247,14 @@ class SettingsView extends GetView<SettingsController> {
                 child: OutlinedButton(
                   onPressed: () {},
                   style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  child: const Text('Privacy Policy', style: TextStyle(fontSize: 12)),
+                  child: const Text(
+                    'Privacy Policy',
+                    style: TextStyle(fontSize: 12),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -257,13 +264,18 @@ class SettingsView extends GetView<SettingsController> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  child: const Text('Share App', style: TextStyle(fontSize: 12)),
+                  child: const Text(
+                    'Share App',
+                    style: TextStyle(fontSize: 12),
+                  ),
                 ),
               ),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -277,7 +289,7 @@ class SettingsView extends GetView<SettingsController> {
     required ValueChanged<T?> onChanged,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Row(
@@ -300,7 +312,9 @@ class SettingsView extends GetView<SettingsController> {
               onChanged: onChanged,
               icon: Icon(
                 Icons.keyboard_arrow_down,
-                color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                color: isDark
+                    ? AppColors.textDarkSecondary
+                    : AppColors.textLightSecondary,
                 size: 20,
               ),
               style: TextStyle(

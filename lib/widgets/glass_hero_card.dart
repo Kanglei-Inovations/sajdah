@@ -23,12 +23,12 @@ class GlassHeroCard extends StatefulWidget {
     this.currentRemaining,
   });
 
-
   @override
   State<GlassHeroCard> createState() => _GlassHeroCardState();
 }
 
-class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateMixin {
+class _GlassHeroCardState extends State<GlassHeroCard>
+    with TickerProviderStateMixin {
   late AnimationController _particleController;
   late AnimationController _pulseController;
   final List<_Particle> _particles = List.generate(15, (_) => _Particle());
@@ -36,16 +36,16 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
-    
+
     // Continuous floating particles loop with AnimatedBuilder
-    _particleController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 10),
-    )..addListener(() {
-        for (var p in _particles) {
-          p.update();
-        }
-      })..repeat();
+    _particleController =
+        AnimationController(vsync: this, duration: const Duration(seconds: 10))
+          ..addListener(() {
+            for (var p in _particles) {
+              p.update();
+            }
+          })
+          ..repeat();
 
     // Pulse animation for the countdown
     _pulseController = AnimationController(
@@ -53,7 +53,6 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
       duration: const Duration(seconds: 2),
     )..repeat(reverse: true);
   }
-
 
   @override
   void dispose() {
@@ -74,14 +73,14 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
         end: Alignment.bottomRight,
         colors: isDark
             ? [
-                AppColors.primary.withOpacity(0.25),
-                AppColors.cardDark.withOpacity(0.4),
-                const Color(0xFF0D8B5A).withOpacity(0.05),
+                AppColors.primary.withValues(alpha: 0.25),
+                AppColors.cardDark.withValues(alpha: 0.4),
+                const Color(0xFF0D8B5A).withValues(alpha: 0.05),
               ]
             : [
-                AppColors.primary.withOpacity(0.15),
-                Colors.white.withOpacity(0.7),
-                AppColors.secondary.withOpacity(0.05),
+                AppColors.primary.withValues(alpha: 0.15),
+                Colors.white.withValues(alpha: 0.7),
+                AppColors.secondary.withValues(alpha: 0.05),
               ],
       ),
       child: Stack(
@@ -90,9 +89,9 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
           Positioned.fill(
             child: CustomPaint(
               painter: MosqueSilhouettePainter(
-                color: isDark 
-                    ? AppColors.primary.withOpacity(0.15) 
-                    : AppColors.primary.withOpacity(0.08),
+                color: isDark
+                    ? AppColors.primary.withValues(alpha: 0.15)
+                    : AppColors.primary.withValues(alpha: 0.08),
               ),
             ),
           ),
@@ -108,7 +107,6 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
               },
             ),
           ),
-
 
           // 3. Card Content
           Padding(
@@ -130,17 +128,22 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
                             fontSize: 11,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.2,
-                            color: isDark ? AppColors.secondary : AppColors.primary,
+                            color: isDark
+                                ? AppColors.secondary
+                                : AppColors.primary,
                           ),
                         ),
                       ],
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
-                        color: isDark 
-                            ? Colors.white.withOpacity(0.08) 
-                            : AppColors.primary.withOpacity(0.08),
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : AppColors.primary.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
@@ -148,7 +151,9 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white70 : AppColors.textLightPrimary,
+                          color: isDark
+                              ? Colors.white70
+                              : AppColors.textLightPrimary,
                         ),
                       ),
                     ),
@@ -167,7 +172,9 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         letterSpacing: -0.5,
-                        color: isDark ? Colors.white : AppColors.textLightPrimary,
+                        color: isDark
+                            ? Colors.white
+                            : AppColors.textLightPrimary,
                       ),
                     ),
                     // Ripple glow countdown text
@@ -186,7 +193,9 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
                               color: AppColors.secondary,
                               shadows: [
                                 Shadow(
-                                  color: AppColors.secondary.withOpacity(0.4 * _pulseController.value),
+                                  color: AppColors.secondary.withValues(
+                                    alpha: 0.4 * _pulseController.value,
+                                  ),
                                   blurRadius: 10,
                                   offset: const Offset(0, 0),
                                 ),
@@ -205,9 +214,9 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
                   child: LinearProgressIndicator(
                     value: widget.progress,
                     color: AppColors.secondary,
-                    backgroundColor: isDark 
-                        ? Colors.white.withOpacity(0.1) 
-                        : AppColors.primary.withOpacity(0.1),
+                    backgroundColor: isDark
+                        ? Colors.white.withValues(alpha: 0.1)
+                        : AppColors.primary.withValues(alpha: 0.1),
                     minHeight: 3,
                   ),
                 ),
@@ -216,12 +225,17 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
                 if (widget.currentTitle != null) ...[
                   const SizedBox(height: 10),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.black.withOpacity(0.25) : Colors.white.withOpacity(0.55),
+                      color: isDark
+                          ? Colors.black.withValues(alpha: 0.25)
+                          : Colors.white.withValues(alpha: 0.55),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: AppColors.primary.withOpacity(0.3),
+                        color: AppColors.primary.withValues(alpha: 0.3),
                         width: 1,
                       ),
                     ),
@@ -248,7 +262,9 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
                                     fontSize: 8.5,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.8,
-                                    color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                                    color: isDark
+                                        ? AppColors.textDarkSecondary
+                                        : AppColors.textLightSecondary,
                                   ),
                                 ),
                                 Text(
@@ -256,7 +272,9 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: isDark ? Colors.white : AppColors.textLightPrimary,
+                                    color: isDark
+                                        ? Colors.white
+                                        : AppColors.textLightPrimary,
                                   ),
                                 ),
                               ],
@@ -272,7 +290,9 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
                                 fontSize: 8.5,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.8,
-                                color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                                color: isDark
+                                    ? AppColors.textDarkSecondary
+                                    : AppColors.textLightSecondary,
                               ),
                             ),
                             Text(
@@ -294,8 +314,6 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
           ),
         ],
       ),
-
-
     );
   }
 }
@@ -340,7 +358,7 @@ class _ParticlePainter extends CustomPainter {
     final paint = Paint()..style = PaintingStyle.fill;
 
     for (final p in particles) {
-      paint.color = AppColors.secondary.withOpacity(p.opacity);
+      paint.color = AppColors.secondary.withValues(alpha: p.opacity);
       canvas.drawCircle(
         Offset(p.x * size.width, p.y * size.height),
         p.size,
@@ -405,15 +423,19 @@ class MosqueSilhouettePainter extends CustomPainter {
     path.close();
 
     canvas.drawPath(path, paint);
-    
+
     // Draw tiny crescents on spires (aesthetic details)
     final strokePaint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
-    
+
     // Center spire line
-    canvas.drawLine(Offset(w * 0.5, h * 0.57), Offset(w * 0.5, h * 0.52), strokePaint);
+    canvas.drawLine(
+      Offset(w * 0.5, h * 0.57),
+      Offset(w * 0.5, h * 0.52),
+      strokePaint,
+    );
     // Draw crescent curve
     canvas.drawArc(
       Rect.fromCenter(center: Offset(w * 0.503, h * 0.51), width: 8, height: 8),

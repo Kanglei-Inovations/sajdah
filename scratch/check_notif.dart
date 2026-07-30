@@ -3,14 +3,14 @@ import 'package:timezone/timezone.dart' as tz;
 
 void main() async {
   final plugin = FlutterLocalNotificationsPlugin();
-  
+
   // Test compiling initialize
   await plugin.initialize(
     settings: const InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
     ),
   );
-  
+
   // Test compiling zonedSchedule
   await plugin.zonedSchedule(
     id: 1,

@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import '../../../core/services/storage_service.dart';
-import '../../../core/utils/prayer_engine.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../home/controllers/home_controller.dart';
 
@@ -16,23 +15,35 @@ class TimetableController extends GetxController {
   final RxInt selectedYear = DateTime.now().year.obs;
   final RxString searchQuery = ''.obs;
 
-  final RxList<Map<String, dynamic>> monthlyTimetable = <Map<String, dynamic>>[].obs;
+  final RxList<Map<String, dynamic>> monthlyTimetable =
+      <Map<String, dynamic>>[].obs;
   final RxBool isOcrLoading = false.obs;
-  
+
   // Temporary map to hold parsed/OCR detected timetable preview
   // Key format: 'yyyy-MM-dd' -> Map of prayer times
-  final RxMap<String, Map<String, String>> tempScannedTimetable = <String, Map<String, String>>{}.obs;
+  final RxMap<String, Map<String, String>> tempScannedTimetable =
+      <String, Map<String, String>>{}.obs;
 
   final List<String> monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   @override
   void onInit() {
     super.onInit();
     generateTimetable();
-    
+
     // Refresh if home controller triggers a refresh
     try {
       final homeController = Get.find<HomeController>();
@@ -53,7 +64,10 @@ class TimetableController extends GetxController {
       final dateStr = DateFormat('yyyy-MM-dd').format(date);
       final manualMap = _storageService.getManualTimesForDate(dateStr) ?? {};
 
-      final isToday = today.year == date.year && today.month == date.month && today.day == date.day;
+      final isToday =
+          today.year == date.year &&
+          today.month == date.month &&
+          today.day == date.day;
       final isManual = manualMap.isNotEmpty;
 
       list.add({
@@ -74,7 +88,6 @@ class TimetableController extends GetxController {
       });
     }
 
-
     final upcomingOrTodayList = <Map<String, dynamic>>[];
     final passedList = <Map<String, dynamic>>[];
 
@@ -94,8 +107,6 @@ class TimetableController extends GetxController {
     // Sort upcoming/today in ascending order, and append passed days at bottom
     monthlyTimetable.assignAll([...upcomingOrTodayList, ...passedList]);
   }
-
-
 
   void changeMonth(int offset) {
     int month = selectedMonth.value + offset;
@@ -128,11 +139,13 @@ class TimetableController extends GetxController {
   // --- Manual Management & OCR Methods ---
 
   void saveManualDay(String dateStr, Map<String, String> times) {
-    final currentManual = Map<String, dynamic>.from(_storageService.manualTimetable);
+    final currentManual = Map<String, dynamic>.from(
+      _storageService.manualTimetable,
+    );
     currentManual[dateStr] = times;
     _storageService.saveManualTimetable(currentManual);
     generateTimetable();
-    
+
     // Refresh home screen and notifications
     try {
       final homeController = Get.find<HomeController>();
@@ -141,25 +154,27 @@ class TimetableController extends GetxController {
   }
 
   void clearMonthTimetable() {
-    final currentManual = Map<String, dynamic>.from(_storageService.manualTimetable);
+    final currentManual = Map<String, dynamic>.from(
+      _storageService.manualTimetable,
+    );
     final monthStr = selectedMonth.value.toString().padLeft(2, '0');
     final prefix = '${selectedYear.value}-$monthStr-';
-    
+
     currentManual.removeWhere((key, value) => key.startsWith(prefix));
     _storageService.saveManualTimetable(currentManual);
     generateTimetable();
-    
+
     // Refresh home screen and notifications
     try {
       final homeController = Get.find<HomeController>();
       homeController.refreshAll();
     } catch (_) {}
-    
+
     Get.snackbar(
       'Cleared',
       'Cleared manual timetable for the selected month.',
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColors.primary.withOpacity(0.9),
+      backgroundColor: AppColors.primary.withValues(alpha: 0.9),
       colorText: Colors.white,
     );
   }
@@ -168,21 +183,25 @@ class TimetableController extends GetxController {
     try {
       final XFile? image = await _picker.pickImage(source: source);
       if (image == null) return;
-      
+
       isOcrLoading.value = true;
-      
+
       final inputImage = InputImage.fromFilePath(image.path);
-      final textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
-      final RecognizedText recognizedText = await textRecognizer.processImage(inputImage);
+      final textRecognizer = TextRecognizer(
+        script: TextRecognitionScript.latin,
+      );
+      final RecognizedText recognizedText = await textRecognizer.processImage(
+        inputImage,
+      );
       await textRecognizer.close();
-      
+
       parseAndSetOcrText(recognizedText.text);
     } catch (e) {
       Get.snackbar(
         'Scan Error',
         'Could not complete scanning: $e. You can still paste text manually.',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.withOpacity(0.9),
+        backgroundColor: Colors.red.withValues(alpha: 0.9),
         colorText: Colors.white,
         duration: const Duration(seconds: 5),
       );
@@ -194,18 +213,18 @@ class TimetableController extends GetxController {
   void parseAndSetOcrText(String text) {
     final lines = text.split('\n');
     final Map<String, Map<String, String>> detected = {};
-    
+
     // Pattern to identify hours/minutes format e.g. 04:30 or 4:30, or with optional am/pm
     final timeRegex = RegExp(r'\b\d{1,2}:\d{2}\s*(?:AM|PM|am|pm|Am|Pm)?\b');
-    
+
     final int month = selectedMonth.value;
     final int year = selectedYear.value;
-    
+
     for (var line in lines) {
       final matches = timeRegex.allMatches(line);
       if (matches.length >= 5) {
         final times = matches.map((m) => m.group(0)!).toList();
-        
+
         // Extract day number (1-31)
         int? dayNum;
         final words = line.split(RegExp(r'\s+'));
@@ -219,7 +238,7 @@ class TimetableController extends GetxController {
             }
           }
         }
-        
+
         if (dayNum == null) {
           final numbers = RegExp(r'\b\d{1,2}\b').allMatches(line);
           for (final n in numbers) {
@@ -230,12 +249,12 @@ class TimetableController extends GetxController {
             }
           }
         }
-        
+
         if (dayNum == null) continue;
-        
+
         final date = DateTime(year, month, dayNum);
         final key = DateFormat('yyyy-MM-dd').format(date);
-        
+
         String sehri = '--:--';
         String fajr = '--:--';
         String sunrise = '--:--';
@@ -243,7 +262,7 @@ class TimetableController extends GetxController {
         String asr = '--:--';
         String maghrib = '--:--';
         String isha = '--:--';
-        
+
         if (times.length == 5) {
           fajr = times[0];
           zuhr = times[1];
@@ -266,7 +285,7 @@ class TimetableController extends GetxController {
           maghrib = times[5];
           isha = times[6];
         }
-        
+
         detected[key] = {
           'sehri': sehri,
           'fajr': fajr,
@@ -278,9 +297,9 @@ class TimetableController extends GetxController {
         };
       }
     }
-    
+
     tempScannedTimetable.assignAll(detected);
-    
+
     if (detected.isNotEmpty) {
       Get.snackbar(
         'Scan Success',
@@ -294,29 +313,31 @@ class TimetableController extends GetxController {
         'Scan Result',
         'No clear prayer rows detected. Try cropping the image or pasting the text manually.',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.orange.withOpacity(0.9),
+        backgroundColor: Colors.orange.withValues(alpha: 0.9),
         colorText: Colors.white,
       );
     }
   }
 
   void saveScannedTimetable() {
-    final currentManual = Map<String, dynamic>.from(_storageService.manualTimetable);
-    
+    final currentManual = Map<String, dynamic>.from(
+      _storageService.manualTimetable,
+    );
+
     tempScannedTimetable.forEach((dateStr, times) {
       currentManual[dateStr] = times;
     });
-    
+
     _storageService.saveManualTimetable(currentManual);
     tempScannedTimetable.clear();
-    
+
     generateTimetable();
-    
+
     try {
       final homeController = Get.find<HomeController>();
       homeController.refreshAll();
     } catch (_) {}
-    
+
     Get.snackbar(
       'Saved Successfully',
       'Timetable has been successfully saved & updated.',

@@ -24,7 +24,8 @@ class LiveEventView extends GetView<LiveEventController> {
       },
       {
         'title': 'Ramadan Live',
-        'desc': 'Special live coverage of Taraweeh prayers and Quran recitations.',
+        'desc':
+            'Special live coverage of Taraweeh prayers and Quran recitations.',
         'icon': '🌙',
       },
       {
@@ -34,7 +35,8 @@ class LiveEventView extends GetView<LiveEventController> {
       },
       {
         'title': 'Islamic Conferences',
-        'desc': 'Stream global talks and educational lectures offline or online.',
+        'desc':
+            'Stream global talks and educational lectures offline or online.',
         'icon': '🎤',
       },
     ];
@@ -64,7 +66,9 @@ class LiveEventView extends GetView<LiveEventController> {
                 // Title
                 Text(
                   'live'.tr,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 28),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontSize: 28),
                 ),
                 const SizedBox(height: 16),
 
@@ -75,7 +79,9 @@ class LiveEventView extends GetView<LiveEventController> {
                 // Sub-heading
                 Text(
                   'Upcoming Channels',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontSize: 18),
                 ),
                 const SizedBox(height: 12),
 
@@ -92,16 +98,21 @@ class LiveEventView extends GetView<LiveEventController> {
                         margin: const EdgeInsets.only(bottom: 14),
                         child: GlassCard(
                           borderRadius: 20,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
                           child: Row(
                             children: [
                               Container(
                                 width: 50,
                                 height: 50,
                                 decoration: BoxDecoration(
-                                  color: isDark 
-                                      ? Colors.white.withOpacity(0.04) 
-                                      : AppColors.primary.withOpacity(0.06),
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.04)
+                                      : AppColors.primary.withValues(
+                                          alpha: 0.06,
+                                        ),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Center(
@@ -117,7 +128,8 @@ class LiveEventView extends GetView<LiveEventController> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text(
                                           item['title']!,
@@ -127,10 +139,16 @@ class LiveEventView extends GetView<LiveEventController> {
                                           ),
                                         ),
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
                                           decoration: BoxDecoration(
-                                            color: AppColors.secondary.withOpacity(0.12),
-                                            borderRadius: BorderRadius.circular(6),
+                                            color: AppColors.secondary
+                                                .withValues(alpha: 0.12),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
                                           ),
                                           child: const Text(
                                             'STUB',
@@ -148,7 +166,9 @@ class LiveEventView extends GetView<LiveEventController> {
                                       item['desc']!,
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                                        color: isDark
+                                            ? AppColors.textDarkSecondary
+                                            : AppColors.textLightSecondary,
                                       ),
                                     ),
                                   ],
@@ -180,12 +200,12 @@ class LiveEventView extends GetView<LiveEventController> {
         end: Alignment.bottomRight,
         colors: isDark
             ? [
-                AppColors.primary.withOpacity(0.15),
-                AppColors.cardDark.withOpacity(0.2),
+                AppColors.primary.withValues(alpha: 0.15),
+                AppColors.cardDark.withValues(alpha: 0.2),
               ]
             : [
-                AppColors.primary.withOpacity(0.08),
-                Colors.white.withOpacity(0.6),
+                AppColors.primary.withValues(alpha: 0.08),
+                Colors.white.withValues(alpha: 0.6),
               ],
       ),
       child: Stack(
@@ -213,17 +233,16 @@ class LiveEventView extends GetView<LiveEventController> {
                 const SizedBox(height: 12),
                 const Text(
                   'Live Islamic Events',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Broadcast live prayer feeds, lectures, and holy site streams directly inside Sajdah.',
                   style: TextStyle(
                     fontSize: 13,
-                    color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                    color: isDark
+                        ? AppColors.textDarkSecondary
+                        : AppColors.textLightSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -237,7 +256,10 @@ class LiveEventView extends GetView<LiveEventController> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
                   ),
                   child: const Text(
                     'Get Notified',
@@ -255,7 +277,10 @@ class LiveEventView extends GetView<LiveEventController> {
               opacity: 0.12,
               child: Text(
                 '🕌',
-                style: TextStyle(fontSize: 130, color: isDark ? Colors.white : AppColors.primary),
+                style: TextStyle(
+                  fontSize: 130,
+                  color: isDark ? Colors.white : AppColors.primary,
+                ),
               ),
             ),
           ),

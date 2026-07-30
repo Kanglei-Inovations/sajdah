@@ -14,11 +14,13 @@ class MainView extends GetView<MainController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBody: true, // Crucial for letting content scroll underneath the glass bottom bar
+      extendBody:
+          true, // Crucial for letting content scroll underneath the glass bottom bar
       body: PageView(
         controller: controller.pageController,
         onPageChanged: controller.onPageChanged,
-        physics: const NeverScrollableScrollPhysics(), // Prevent horizontal swipe gesture, tab navigation only
+        physics:
+            const NeverScrollableScrollPhysics(), // Prevent horizontal swipe gesture, tab navigation only
         children: const [
           HomeView(),
           QiblaView(),

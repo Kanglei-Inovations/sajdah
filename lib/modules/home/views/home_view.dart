@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-
 import '../controllers/home_controller.dart';
 import '../../../widgets/glass_card.dart';
 import '../../../widgets/glass_hero_card.dart';
@@ -35,7 +34,12 @@ class HomeView extends GetView<HomeController> {
           bottom: false,
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 120), // Bottom padding to clear the floating bottom nav bar
+            padding: const EdgeInsets.fromLTRB(
+              20,
+              16,
+              20,
+              120,
+            ), // Bottom padding to clear the floating bottom nav bar
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -46,16 +50,22 @@ class HomeView extends GetView<HomeController> {
                 // 2. Combined Hero Centerpiece (Upcoming Event + Current Active Prayer Strip)
                 Obx(() {
                   final nextEvent = controller.upcomingEvent.value;
-                  final eventTitle = nextEvent != null ? '${nextEvent.title} Prayer' : 'No Event';
+                  final eventTitle = nextEvent != null
+                      ? '${nextEvent.title} Prayer'
+                      : 'No Event';
                   final eventTime = nextEvent != null
-                      ? TimeOfDay.fromDateTime(nextEvent.startTime).format(context)
+                      ? TimeOfDay.fromDateTime(
+                          nextEvent.startTime,
+                        ).format(context)
                       : '--:--';
                   final countdown = controller.countdownStr.value;
                   final progress = controller.currentProgress.value;
 
                   final active = controller.currentEvent.value;
-                  final currentTitle = active != null ? active.title.tr : null;
-                  final currentTime = active != null ? TimeOfDay.fromDateTime(active.startTime).format(context) : null;
+                  final currentTitle = active?.title.tr;
+                  final currentTime = active != null
+                      ? TimeOfDay.fromDateTime(active.startTime).format(context)
+                      : null;
                   final currentRemaining = controller.currentRemainingStr.value;
 
                   return GlassHeroCard(
@@ -70,11 +80,12 @@ class HomeView extends GetView<HomeController> {
                 }),
                 const SizedBox(height: 24),
 
-
                 // 4. Prayer Timeline (Horizontal cards showing status)
                 Text(
                   'todays_prayer'.tr,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontSize: 20),
                 ),
                 const SizedBox(height: 12),
                 _buildHorizontalTimeline(context),
@@ -86,10 +97,16 @@ class HomeView extends GetView<HomeController> {
                   children: [
                     Text(
                       'timetable'.tr,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.copyWith(fontSize: 20),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.arrow_forward_ios, size: 18, color: AppColors.primary),
+                      icon: const Icon(
+                        Icons.arrow_forward_ios,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
                       onPressed: () => Get.toNamed('/timetable'),
                     ),
                   ],
@@ -100,10 +117,8 @@ class HomeView extends GetView<HomeController> {
 
                 // 6. Nearby Mosque Section
                 _buildNearbyMosqueSection(context),
-
               ],
             ),
-
           ),
         ),
       ),
@@ -128,13 +143,15 @@ class HomeView extends GetView<HomeController> {
               ),
             ),
             // Dynamic English greeting
-            Obx(() => Text(
-                  controller.greeting,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                )),
+            Obx(
+              () => Text(
+                controller.greeting,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
             const SizedBox(height: 4),
             // Location
             Row(
@@ -144,9 +161,11 @@ class HomeView extends GetView<HomeController> {
                 Text(
                   controller.locationName,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
-                      ),
+                    fontWeight: FontWeight.w600,
+                    color: isDark
+                        ? AppColors.textDarkSecondary
+                        : AppColors.textLightSecondary,
+                  ),
                 ),
               ],
             ),
@@ -156,28 +175,32 @@ class HomeView extends GetView<HomeController> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Obx(() => Text(
-                  controller.hijriDate,
-                  style: AppTheme.arabicStyle(
-                    fontSize: 14,
-                    color: AppColors.secondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                )),
-            Obx(() => Text(
-                  controller.gregorianDate.split(',')[1].trim(), // Day Month Year
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
-                      ),
-                )),
+            Obx(
+              () => Text(
+                controller.hijriDate,
+                style: AppTheme.arabicStyle(
+                  fontSize: 14,
+                  color: AppColors.secondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Obx(
+              () => Text(
+                controller.gregorianDate.split(',')[1].trim(), // Day Month Year
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: isDark
+                      ? AppColors.textDarkSecondary
+                      : AppColors.textLightSecondary,
+                ),
+              ),
+            ),
           ],
         ),
       ],
     );
   }
-
-
 
   Widget _buildHorizontalTimeline(BuildContext context) {
     return SizedBox(
@@ -187,12 +210,20 @@ class HomeView extends GetView<HomeController> {
         final keys = ['fajr', 'sunrise', 'zuhr', 'asr', 'maghrib', 'isha'];
         final timelineEvents = controller.todayTimeline
             .where((e) => keys.contains(e.title.toLowerCase()))
-            .where((e) => e.status == PrayerStatus.current || e.status == PrayerStatus.upcoming || e.startTime.isAfter(DateTime.now()))
+            .where(
+              (e) =>
+                  e.status == PrayerStatus.current ||
+                  e.status == PrayerStatus.upcoming ||
+                  e.startTime.isAfter(DateTime.now()),
+            )
             .toList();
 
         if (timelineEvents.isEmpty) {
           return const Center(
-            child: Text('All obligatory prayers completed for today 🎉', style: TextStyle(fontSize: 12, color: Colors.grey)),
+            child: Text(
+              'All obligatory prayers completed for today 🎉',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
           );
         }
 
@@ -208,7 +239,9 @@ class HomeView extends GetView<HomeController> {
             return GlowingPrayerCard(
               title: event.title.tr,
               time: event.startTime,
-              status: event.status == PrayerStatus.current ? 'current' : trackingStatus,
+              status: event.status == PrayerStatus.current
+                  ? 'current'
+                  : trackingStatus,
               onTap: () => controller.togglePrayerStatus(key),
             );
           },
@@ -219,13 +252,14 @@ class HomeView extends GetView<HomeController> {
 
   Widget _buildTodayTimetableGrid(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Obx(() {
       controller.todayTimeline.length;
 
       final now = DateTime.now();
       final dateStr = DateFormat('yyyy-MM-dd').format(now);
-      final manualMap = controller.storageService.getManualTimesForDate(dateStr) ?? {};
+      final manualMap =
+          controller.storageService.getManualTimesForDate(dateStr) ?? {};
 
       DateTime? parseTime(String? timeStr) {
         if (timeStr == null || timeStr == '--:--') return null;
@@ -234,7 +268,10 @@ class HomeView extends GetView<HomeController> {
             RegExp(r'^(\d{1,2})\.(\d{2})(\s*(?:AM|PM|am|pm))?$'),
             (m) => '${m[1]}:${m[2]}${m[3] ?? ""}',
           );
-          final match = RegExp(r'^(\d{1,2}):(\d{2})\s*(AM|PM)?$', caseSensitive: false).firstMatch(clean);
+          final match = RegExp(
+            r'^(\d{1,2}):(\d{2})\s*(AM|PM)?$',
+            caseSensitive: false,
+          ).firstMatch(clean);
           if (match != null) {
             int h = int.parse(match.group(1)!);
             int m = int.parse(match.group(2)!);
@@ -248,16 +285,56 @@ class HomeView extends GetView<HomeController> {
       }
 
       final rawItems = [
-        {'title': 'Sahri Loishinba', 'icon': '🌙', 'time': manualMap['sehri'] ?? '--:--'},
-        {'title': 'Fajar Namaz', 'icon': '🕌', 'time': manualMap['fajr'] ?? '--:--'},
-        {'title': 'Numit Thokpa', 'icon': '🌅', 'time': manualMap['sunrise'] ?? '--:--'},
-        {'title': 'Ishraq Namaz', 'icon': '☀️', 'time': manualMap['ishraq'] ?? '--:--'},
-        {'title': 'Numit Yungba', 'icon': '🌞', 'time': manualMap['numit_yungba'] ?? '--:--'},
-        {'title': 'Zuhar Namaz', 'icon': '🕌', 'time': manualMap['zuhr'] ?? '--:--'},
-        {'title': 'Asar Namaz', 'icon': '🕌', 'time': manualMap['asr'] ?? '--:--'},
-        {'title': 'Makruh Matam', 'icon': '⚠️', 'time': manualMap['makruh'] ?? '--:--'},
-        {'title': 'Maghrib Namaz Iftar', 'icon': '🌇', 'time': manualMap['maghrib'] ?? '--:--'},
-        {'title': 'Esha Namaz', 'icon': '🕌', 'time': manualMap['isha'] ?? '--:--'},
+        {
+          'title': 'Sahri Loishinba',
+          'icon': '🌙',
+          'time': manualMap['sehri'] ?? '--:--',
+        },
+        {
+          'title': 'Fajar Namaz',
+          'icon': '🕌',
+          'time': manualMap['fajr'] ?? '--:--',
+        },
+        {
+          'title': 'Numit Thokpa',
+          'icon': '🌅',
+          'time': manualMap['sunrise'] ?? '--:--',
+        },
+        {
+          'title': 'Ishraq Namaz',
+          'icon': '☀️',
+          'time': manualMap['ishraq'] ?? '--:--',
+        },
+        {
+          'title': 'Numit Yungba',
+          'icon': '🌞',
+          'time': manualMap['numit_yungba'] ?? '--:--',
+        },
+        {
+          'title': 'Zuhar Namaz',
+          'icon': '🕌',
+          'time': manualMap['zuhr'] ?? '--:--',
+        },
+        {
+          'title': 'Asar Namaz',
+          'icon': '🕌',
+          'time': manualMap['asr'] ?? '--:--',
+        },
+        {
+          'title': 'Makruh Matam',
+          'icon': '⚠️',
+          'time': manualMap['makruh'] ?? '--:--',
+        },
+        {
+          'title': 'Maghrib Namaz Iftar',
+          'icon': '🌇',
+          'time': manualMap['maghrib'] ?? '--:--',
+        },
+        {
+          'title': 'Esha Namaz',
+          'icon': '🕌',
+          'time': manualMap['isha'] ?? '--:--',
+        },
       ];
 
       // Sort items into active/upcoming first, and passed items last
@@ -282,7 +359,8 @@ class HomeView extends GetView<HomeController> {
 
       final items = [...upcomingOrCurrentItems, ...passedItems];
 
-      final double gridHeight = ((items.length / 2).ceil()) * (68.0 + 10.0) - 10.0;
+      final double gridHeight =
+          ((items.length / 2).ceil()) * (68.0 + 10.0) - 10.0;
 
       return SizedBox(
         height: gridHeight,
@@ -299,10 +377,10 @@ class HomeView extends GetView<HomeController> {
           itemBuilder: (context, index) {
             final item = items[index];
             final t = parseTime(item['time'] as String);
-            
+
             bool isPast = false;
             bool isCurrent = false;
-            
+
             if (t != null) {
               final diff = now.difference(t).inMinutes;
               if (diff >= 45) {
@@ -315,8 +393,11 @@ class HomeView extends GetView<HomeController> {
             final cardBorder = isCurrent
                 ? Border.all(color: AppColors.primary, width: 1.5)
                 : (isPast
-                    ? Border.all(color: Colors.transparent)
-                    : Border.all(color: AppColors.secondary.withOpacity(0.3), width: 1));
+                      ? Border.all(color: Colors.transparent)
+                      : Border.all(
+                          color: AppColors.secondary.withValues(alpha: 0.3),
+                          width: 1,
+                        ));
 
             final cardOpacity = isPast ? 0.45 : 1.0;
 
@@ -325,15 +406,20 @@ class HomeView extends GetView<HomeController> {
               child: GlassCard(
                 borderRadius: 16,
                 border: cardBorder,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: isCurrent
-                            ? AppColors.primary.withOpacity(0.2)
-                            : (isDark ? Colors.white.withOpacity(0.05) : AppColors.primary.withOpacity(0.05)),
+                            ? AppColors.primary.withValues(alpha: 0.2)
+                            : (isDark
+                                  ? Colors.white.withValues(alpha: 0.05)
+                                  : AppColors.primary.withValues(alpha: 0.05)),
                         shape: BoxShape.circle,
                       ),
                       child: Text(
@@ -353,20 +439,28 @@ class HomeView extends GetView<HomeController> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: isCurrent ? FontWeight.w900 : FontWeight.bold,
+                              fontWeight: isCurrent
+                                  ? FontWeight.w900
+                                  : FontWeight.bold,
                               color: isCurrent
                                   ? AppColors.primary
-                                  : (isDark ? Colors.white : AppColors.textLightPrimary),
+                                  : (isDark
+                                        ? Colors.white
+                                        : AppColors.textLightPrimary),
                             ),
                           ),
                           Text(
                             item['time'] as String,
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+                              fontWeight: isCurrent
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
                               color: isCurrent
                                   ? AppColors.primary
-                                  : (isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary),
+                                  : (isDark
+                                        ? AppColors.textDarkSecondary
+                                        : AppColors.textLightSecondary),
                             ),
                           ),
                         ],
@@ -382,7 +476,6 @@ class HomeView extends GetView<HomeController> {
     });
   }
 
-
   Widget _buildNearbyMosqueSection(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -394,10 +487,16 @@ class HomeView extends GetView<HomeController> {
           children: [
             Text(
               'nearby_mosque'.tr,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontSize: 20),
             ),
             IconButton(
-              icon: const Icon(Icons.refresh, size: 20, color: AppColors.primary),
+              icon: const Icon(
+                Icons.refresh,
+                size: 20,
+                color: AppColors.primary,
+              ),
               onPressed: () => controller.loadNearbyMosques(),
             ),
           ],
@@ -450,7 +549,9 @@ class HomeView extends GetView<HomeController> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white.withOpacity(0.06) : AppColors.primary.withOpacity(0.08),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.06)
+                              : AppColors.primary.withValues(alpha: 0.08),
                           shape: BoxShape.circle,
                         ),
                         child: const Text('🕌', style: TextStyle(fontSize: 24)),
@@ -467,7 +568,9 @@ class HomeView extends GetView<HomeController> {
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: isDark ? Colors.white : AppColors.textLightPrimary,
+                                color: isDark
+                                    ? Colors.white
+                                    : AppColors.textLightPrimary,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -477,26 +580,38 @@ class HomeView extends GetView<HomeController> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 11,
-                                color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                                color: isDark
+                                    ? AppColors.textDarkSecondary
+                                    : AppColors.textLightSecondary,
                               ),
                             ),
                             const SizedBox(height: 6),
                             Row(
                               children: [
                                 if (mosque.rating != null) ...[
-                                  const Icon(Icons.star, size: 14, color: Colors.amber),
+                                  const Icon(
+                                    Icons.star,
+                                    size: 14,
+                                    color: Colors.amber,
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
                                     '${mosque.rating}',
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      color: isDark ? Colors.white70 : AppColors.textLightPrimary,
+                                      color: isDark
+                                          ? Colors.white70
+                                          : AppColors.textLightPrimary,
                                     ),
                                   ),
                                   const SizedBox(width: 10),
                                 ],
-                                Icon(Icons.near_me, size: 13, color: AppColors.secondary),
+                                Icon(
+                                  Icons.near_me,
+                                  size: 13,
+                                  color: AppColors.secondary,
+                                ),
                                 const SizedBox(width: 4),
                                 Text(
                                   '${mosque.distanceKm.toStringAsFixed(1)} km away',
@@ -520,14 +635,21 @@ class HomeView extends GetView<HomeController> {
                             color: AppColors.primary,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.directions, color: Colors.white, size: 20),
+                          child: const Icon(
+                            Icons.directions,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                         ),
                         onPressed: () async {
                           final Uri googleMapsUrl = Uri.parse(
                             'https://www.google.com/maps/dir/?api=1&destination=${mosque.latitude},${mosque.longitude}&destination_place_id=${mosque.placeId}',
                           );
                           if (await canLaunchUrl(googleMapsUrl)) {
-                            await launchUrl(googleMapsUrl, mode: LaunchMode.externalApplication);
+                            await launchUrl(
+                              googleMapsUrl,
+                              mode: LaunchMode.externalApplication,
+                            );
                           }
                         },
                       ),
@@ -542,4 +664,3 @@ class HomeView extends GetView<HomeController> {
     );
   }
 }
-

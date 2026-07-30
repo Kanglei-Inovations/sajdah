@@ -7,7 +7,7 @@ class ClockService extends GetxService {
   final RxString gregorianDate = ''.obs;
   final RxString hijriDate = ''.obs;
   final RxString greetingKey = 'greeting_default'.obs;
-  
+
   Timer? _timer;
 
   Future<ClockService> init() async {
@@ -104,9 +104,18 @@ class ClockService extends GetxService {
 
     // Hijri month names
     final List<String> hijriMonths = [
-      'Muharram', 'Safar', 'Rabi\' al-Awwal', 'Rabi\' al-Thani',
-      'Jumada al-Awwal', 'Jumada al-Thani', 'Rajab', 'Sha\'ban',
-      'Ramadan', 'Shawwal', 'Dhu al-Qa\'dah', 'Dhu al-Hijjah'
+      'Muharram',
+      'Safar',
+      'Rabi\' al-Awwal',
+      'Rabi\' al-Thani',
+      'Jumada al-Awwal',
+      'Jumada al-Thani',
+      'Rajab',
+      'Sha\'ban',
+      'Ramadan',
+      'Shawwal',
+      'Dhu al-Qa\'dah',
+      'Dhu al-Hijjah',
     ];
 
     // Safe boundary check

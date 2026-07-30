@@ -12,10 +12,10 @@ class SplashController extends GetxController {
   Future<void> _startInitProcess() async {
     // Wait for the animation to play, and initialize services
     await Future.wait([
-      Future.delayed(const Duration(milliseconds: 3200)),
+      Future.delayed(const Duration(milliseconds: 1800)),
       _initializeServices(),
     ]);
-    
+
     Get.offAllNamed(AppRoutes.main);
   }
 

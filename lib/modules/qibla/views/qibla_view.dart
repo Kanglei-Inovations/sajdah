@@ -16,7 +16,6 @@ class QiblaView extends StatefulWidget {
 class _QiblaViewState extends State<QiblaView> {
   final _deviceSupport = FlutterQiblah.androidDeviceSensorSupport();
 
-
   @override
   void initState() {
     super.initState();
@@ -28,14 +27,14 @@ class _QiblaViewState extends State<QiblaView> {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
     }
-    
-    if (permission == LocationPermission.deniedForever || permission == LocationPermission.denied) {
+
+    if (permission == LocationPermission.deniedForever ||
+        permission == LocationPermission.denied) {
       await Geolocator.openAppSettings();
     }
-    
+
     setState(() {});
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -64,17 +63,19 @@ class _QiblaViewState extends State<QiblaView> {
                 Text(
                   'Qibla Direction',
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 24,
-                        color: isDark ? Colors.white : AppColors.textLightPrimary,
-                      ),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 24,
+                    color: isDark ? Colors.white : AppColors.textLightPrimary,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Accurate Kaaba direction using device compass and location',
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                    color: isDark
+                        ? AppColors.textDarkSecondary
+                        : AppColors.textLightSecondary,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -85,35 +86,57 @@ class _QiblaViewState extends State<QiblaView> {
                     future: _deviceSupport,
                     builder: (context, AsyncSnapshot<bool?> snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        );
                       }
 
                       if (snapshot.hasError) {
-                        return _buildErrorWidget('Error detecting compass sensor: ${snapshot.error}');
+                        return _buildErrorWidget(
+                          'Error detecting compass sensor: ${snapshot.error}',
+                        );
                       }
 
                       if (snapshot.data == true) {
                         return StreamBuilder(
                           stream: FlutterQiblah.qiblahStream,
-                          builder: (context, AsyncSnapshot<QiblahDirection> qiblahSnapshot) {
-                            if (qiblahSnapshot.connectionState == ConnectionState.waiting) {
-                              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
-                            }
+                          builder:
+                              (
+                                context,
+                                AsyncSnapshot<QiblahDirection> qiblahSnapshot,
+                              ) {
+                                if (qiblahSnapshot.connectionState ==
+                                    ConnectionState.waiting) {
+                                  return const Center(
+                                    child: CircularProgressIndicator(
+                                      color: AppColors.primary,
+                                    ),
+                                  );
+                                }
 
-                            if (qiblahSnapshot.hasData && qiblahSnapshot.data != null) {
-                              return _buildCompassView(context, qiblahSnapshot.data!, isDark);
-                            }
+                                if (qiblahSnapshot.hasData &&
+                                    qiblahSnapshot.data != null) {
+                                  return _buildCompassView(
+                                    context,
+                                    qiblahSnapshot.data!,
+                                    isDark,
+                                  );
+                                }
 
-                            // Fallback to compass direction stream with fixed Manipur Qibla angle (277.5°)
-                            return StreamBuilder(
-                              stream: FlutterQiblah.qiblahStream,
-                              builder: (context, snapshot) {
-                                return _buildPermissionRequestWidget(context, isDark);
+                                // Fallback to compass direction stream with fixed Manipur Qibla angle (277.5°)
+                                return StreamBuilder(
+                                  stream: FlutterQiblah.qiblahStream,
+                                  builder: (context, snapshot) {
+                                    return _buildPermissionRequestWidget(
+                                      context,
+                                      isDark,
+                                    );
+                                  },
+                                );
                               },
-                            );
-                          },
                         );
-
                       } else {
                         // Sensor not available fallback
                         return _buildNoSensorFallback(context, isDark);
@@ -129,13 +152,17 @@ class _QiblaViewState extends State<QiblaView> {
     );
   }
 
-
-  Widget _buildCompassView(BuildContext context, QiblahDirection qiblahDirection, bool isDark) {
+  Widget _buildCompassView(
+    BuildContext context,
+    QiblahDirection qiblahDirection,
+    bool isDark,
+  ) {
     // qiblahDirection.qiblah is the angle of Qibla relative to North
     // qiblahDirection.direction is device heading angle
     final double compassHeading = qiblahDirection.direction;
     final double qiblahAngle = qiblahDirection.qiblah;
-    final double offset = qiblahDirection.offset; // Direction angle minus compass heading
+    final double offset =
+        qiblahDirection.offset; // Direction angle minus compass heading
 
     final bool isAligned = (offset.abs() < 5.0 || (360 - offset.abs()) < 5.0);
 
@@ -176,20 +203,24 @@ class _QiblaViewState extends State<QiblaView> {
                 height: 280,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isAligned 
-                      ? AppColors.primary.withOpacity(0.15) 
-                      : (isDark ? Colors.white.withOpacity(0.04) : AppColors.primary.withOpacity(0.04)),
+                  color: isAligned
+                      ? AppColors.primary.withValues(alpha: 0.15)
+                      : (isDark
+                            ? Colors.white.withValues(alpha: 0.04)
+                            : AppColors.primary.withValues(alpha: 0.04)),
                   border: Border.all(
-                    color: isAligned ? AppColors.primary : AppColors.secondary.withOpacity(0.4),
+                    color: isAligned
+                        ? AppColors.primary
+                        : AppColors.secondary.withValues(alpha: 0.4),
                     width: isAligned ? 3 : 1.5,
                   ),
                   boxShadow: isAligned
                       ? [
                           BoxShadow(
-                            color: AppColors.primary.withOpacity(0.4),
+                            color: AppColors.primary.withValues(alpha: 0.4),
                             blurRadius: 25,
                             spreadRadius: 5,
-                          )
+                          ),
                         ]
                       : [],
                 ),
@@ -201,9 +232,7 @@ class _QiblaViewState extends State<QiblaView> {
                 child: Container(
                   width: 260,
                   height: 260,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: const BoxDecoration(shape: BoxShape.circle),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -221,15 +250,33 @@ class _QiblaViewState extends State<QiblaView> {
                       ),
                       Positioned(
                         right: 16,
-                        child: Text('E', style: TextStyle(fontSize: 14, color: isDark ? Colors.white70 : Colors.black54)),
+                        child: Text(
+                          'E',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: isDark ? Colors.white70 : Colors.black54,
+                          ),
+                        ),
                       ),
                       Positioned(
                         bottom: 12,
-                        child: Text('S', style: TextStyle(fontSize: 14, color: isDark ? Colors.white70 : Colors.black54)),
+                        child: Text(
+                          'S',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: isDark ? Colors.white70 : Colors.black54,
+                          ),
+                        ),
                       ),
                       Positioned(
                         left: 16,
-                        child: Text('W', style: TextStyle(fontSize: 14, color: isDark ? Colors.white70 : Colors.black54)),
+                        child: Text(
+                          'W',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: isDark ? Colors.white70 : Colors.black54,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -259,7 +306,9 @@ class _QiblaViewState extends State<QiblaView> {
                             Icon(
                               Icons.navigation,
                               size: 34,
-                              color: isAligned ? AppColors.primary : AppColors.secondary,
+                              color: isAligned
+                                  ? AppColors.primary
+                                  : AppColors.secondary,
                             ),
                           ],
                         ),
@@ -268,7 +317,6 @@ class _QiblaViewState extends State<QiblaView> {
                   ),
                 ),
               ),
-
             ],
           ),
         ),
@@ -278,20 +326,26 @@ class _QiblaViewState extends State<QiblaView> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: isAligned 
-                ? AppColors.primary.withOpacity(0.2) 
-                : (isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.05)),
+            color: isAligned
+                ? AppColors.primary.withValues(alpha: 0.2)
+                : (isDark
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.black.withValues(alpha: 0.05)),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: isAligned ? AppColors.primary : Colors.transparent,
             ),
           ),
           child: Text(
-            isAligned ? '✨ Perfectly Facing Qibla' : 'Rotate phone to align with Kaaba 🕋',
+            isAligned
+                ? '✨ Perfectly Facing Qibla'
+                : 'Rotate phone to align with Kaaba 🕋',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: isAligned ? AppColors.primary : (isDark ? Colors.white70 : AppColors.textLightPrimary),
+              color: isAligned
+                  ? AppColors.primary
+                  : (isDark ? Colors.white70 : AppColors.textLightPrimary),
             ),
           ),
         ),
@@ -323,7 +377,9 @@ class _QiblaViewState extends State<QiblaView> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
-                color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                color: isDark
+                    ? AppColors.textDarkSecondary
+                    : AppColors.textLightSecondary,
               ),
             ),
           ],
@@ -356,30 +412,41 @@ class _QiblaViewState extends State<QiblaView> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
-                color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                color: isDark
+                    ? AppColors.textDarkSecondary
+                    : AppColors.textLightSecondary,
               ),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
               onPressed: () async {
-                LocationPermission permission = await Geolocator.checkPermission();
+                LocationPermission permission =
+                    await Geolocator.checkPermission();
                 if (permission == LocationPermission.denied) {
                   permission = await Geolocator.requestPermission();
                 }
-                if (permission == LocationPermission.deniedForever || permission == LocationPermission.denied) {
+                if (permission == LocationPermission.deniedForever ||
+                    permission == LocationPermission.denied) {
                   await Geolocator.openAppSettings();
                 }
                 setState(() {});
               },
               icon: const Icon(Icons.settings, size: 18, color: Colors.white),
-              label: const Text('Grant Location / Open Settings', style: TextStyle(color: Colors.white)),
+              label: const Text(
+                'Grant Location / Open Settings',
+                style: TextStyle(color: Colors.white),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
             ),
-
           ],
         ),
       ),
@@ -387,7 +454,6 @@ class _QiblaViewState extends State<QiblaView> {
   }
 
   Widget _buildErrorWidget(String message) {
-
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),

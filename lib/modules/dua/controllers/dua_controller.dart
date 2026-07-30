@@ -25,10 +25,9 @@ class DuaController extends GetxController {
     {'key': 'dua_daily', 'icon': '✨', 'label': 'Daily Manners'},
   ];
 
-
   final RxString selectedCategory = 'all'.obs;
   final RxString searchQuery = ''.obs;
-  
+
   final RxList<DuaModel> allDuas = <DuaModel>[].obs;
   final RxList<String> bookmarkedIds = <String>[].obs;
 
@@ -58,7 +57,6 @@ class DuaController extends GetxController {
     return bookmarkedIds.contains(id);
   }
 
-
   List<DuaModel> get filteredDuas {
     final query = searchQuery.value.trim().toLowerCase();
     final cat = selectedCategory.value;
@@ -73,14 +71,17 @@ class DuaController extends GetxController {
     }
 
     if (query.isNotEmpty) {
-      list = list.where((d) =>
-          d.title.toLowerCase().contains(query) ||
-          d.translation.toLowerCase().contains(query) ||
-          d.transliteration.toLowerCase().contains(query) ||
-          d.arabic.contains(query)).toList();
+      list = list
+          .where(
+            (d) =>
+                d.title.toLowerCase().contains(query) ||
+                d.translation.toLowerCase().contains(query) ||
+                d.transliteration.toLowerCase().contains(query) ||
+                d.arabic.contains(query),
+          )
+          .toList();
     }
 
     return list;
   }
-
 }

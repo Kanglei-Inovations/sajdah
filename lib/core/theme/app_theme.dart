@@ -2,15 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  static const Color primary = Color(0x0D8B5A00 | 0xFF0D8B5A); // #0D8B5A Soft Green
+  static const Color primary = Color(
+    0x0D8B5A00 | 0xFF0D8B5A,
+  ); // #0D8B5A Soft Green
   static const Color secondary = Color(0xFFD4AF37); // #D4AF37 Gold Accent
-  
+
   // Light Theme Colors
   static const Color bgLight = Color(0xFFF8FAF7);
   static const Color cardLight = Colors.white;
   static const Color textLightPrimary = Color(0xFF1E2E28);
   static const Color textLightSecondary = Color(0xFF556961);
-  
+
   // Dark Theme Colors
   static const Color bgDark = Color(0xFF101A16);
   static const Color cardDark = Color(0xFF1B2E26);
@@ -33,7 +35,6 @@ class AppTheme {
       colorScheme: const ColorScheme.light(
         primary: AppColors.primary,
         secondary: AppColors.secondary,
-        background: AppColors.bgLight,
         surface: AppColors.cardLight,
       ),
       textTheme: GoogleFonts.outfitTextTheme().copyWith(
@@ -41,15 +42,11 @@ class AppTheme {
           color: AppColors.textLightPrimary,
           fontWeight: FontWeight.bold,
         ),
-        bodyLarge: GoogleFonts.outfit(
-          color: AppColors.textLightPrimary,
-        ),
-        bodyMedium: GoogleFonts.outfit(
-          color: AppColors.textLightSecondary,
-        ),
+        bodyLarge: GoogleFonts.outfit(color: AppColors.textLightPrimary),
+        bodyMedium: GoogleFonts.outfit(color: AppColors.textLightSecondary),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.cardLight.withOpacity(0.9),
+        color: AppColors.cardLight.withValues(alpha: 0.9),
         elevation: 4,
         shadowColor: Colors.black12,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -66,23 +63,19 @@ class AppTheme {
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primary,
         secondary: AppColors.secondary,
-        background: AppColors.bgDark,
         surface: AppColors.cardDark,
       ),
-      textTheme: GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme).copyWith(
-        titleLarge: GoogleFonts.outfit(
-          color: AppColors.textDarkPrimary,
-          fontWeight: FontWeight.bold,
-        ),
-        bodyLarge: GoogleFonts.outfit(
-          color: AppColors.textDarkPrimary,
-        ),
-        bodyMedium: GoogleFonts.outfit(
-          color: AppColors.textDarkSecondary,
-        ),
-      ),
+      textTheme: GoogleFonts.outfitTextTheme(ThemeData.dark().textTheme)
+          .copyWith(
+            titleLarge: GoogleFonts.outfit(
+              color: AppColors.textDarkPrimary,
+              fontWeight: FontWeight.bold,
+            ),
+            bodyLarge: GoogleFonts.outfit(color: AppColors.textDarkPrimary),
+            bodyMedium: GoogleFonts.outfit(color: AppColors.textDarkSecondary),
+          ),
       cardTheme: CardThemeData(
-        color: AppColors.cardDark.withOpacity(0.85),
+        color: AppColors.cardDark.withValues(alpha: 0.85),
         elevation: 6,
         shadowColor: Colors.black38,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -91,7 +84,11 @@ class AppTheme {
   }
 
   // Common styles
-  static TextStyle arabicStyle({required double fontSize, Color? color, FontWeight? fontWeight}) {
+  static TextStyle arabicStyle({
+    required double fontSize,
+    Color? color,
+    FontWeight? fontWeight,
+  }) {
     return GoogleFonts.amiri(
       fontSize: fontSize,
       color: color,
@@ -103,14 +100,14 @@ class AppTheme {
   static BoxDecoration glassDecoration(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return BoxDecoration(
-      color: isDark 
-          ? AppColors.cardDark.withOpacity(0.4) 
-          : Colors.white.withOpacity(0.6),
+      color: isDark
+          ? AppColors.cardDark.withValues(alpha: 0.4)
+          : Colors.white.withValues(alpha: 0.6),
       borderRadius: BorderRadius.circular(24),
       border: Border.all(
-        color: isDark 
-            ? Colors.white.withOpacity(0.08) 
-            : Colors.white.withOpacity(0.4),
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.08)
+            : Colors.white.withValues(alpha: 0.4),
         width: 1.5,
       ),
       boxShadow: [

@@ -46,26 +46,30 @@ class GlassCard extends StatelessWidget {
           child: Container(
             padding: padding ?? const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: gradient ?? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? [
-                        AppColors.cardDark.withOpacity(0.4),
-                        AppColors.cardDark.withOpacity(0.15),
-                      ]
-                    : [
-                        Colors.white.withOpacity(0.65),
-                        Colors.white.withOpacity(0.35),
-                      ],
-              ),
+              gradient:
+                  gradient ??
+                  LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: isDark
+                        ? [
+                            AppColors.cardDark.withValues(alpha: 0.4),
+                            AppColors.cardDark.withValues(alpha: 0.15),
+                          ]
+                        : [
+                            Colors.white.withValues(alpha: 0.65),
+                            Colors.white.withValues(alpha: 0.35),
+                          ],
+                  ),
               borderRadius: BorderRadius.circular(borderRadius),
-              border: border ?? Border.all(
-                color: isDark
-                    ? Colors.white.withOpacity(0.08)
-                    : Colors.white.withOpacity(0.35),
-                width: 1.5,
-              ),
+              border:
+                  border ??
+                  Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.08)
+                        : Colors.white.withValues(alpha: 0.35),
+                    width: 1.5,
+                  ),
             ),
             child: child,
           ),

@@ -35,7 +35,9 @@ class DuaView extends GetView<DuaController> {
                 // Title
                 Text(
                   'dua'.tr,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 28),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontSize: 28),
                 ),
                 const SizedBox(height: 16),
 
@@ -58,7 +60,10 @@ class DuaView extends GetView<DuaController> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Text('🤷‍♂️', style: TextStyle(fontSize: 48)),
+                              const Text(
+                                '🤷‍♂️',
+                                style: TextStyle(fontSize: 48),
+                              ),
                               const SizedBox(height: 12),
                               Text(
                                 controller.selectedCategory.value == 'favorites'
@@ -66,7 +71,9 @@ class DuaView extends GetView<DuaController> {
                                     : 'No Duas match your search query.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                                  color: isDark
+                                      ? AppColors.textDarkSecondary
+                                      : AppColors.textLightSecondary,
                                 ),
                               ),
                             ],
@@ -80,7 +87,7 @@ class DuaView extends GetView<DuaController> {
                         itemBuilder: (context, index) {
                           final dua = list[index];
                           final bookmarked = controller.isBookmarked(dua.id);
-                          
+
                           return Container(
                             margin: const EdgeInsets.only(bottom: 16),
                             child: GlassCard(
@@ -90,7 +97,8 @@ class DuaView extends GetView<DuaController> {
                                 children: [
                                   // Top Header: Title & Bookmark Star
                                   Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
                                     children: [
                                       Expanded(
                                         child: Text(
@@ -98,17 +106,22 @@ class DuaView extends GetView<DuaController> {
                                           style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.bold,
-                                            color: isDark ? AppColors.secondary : AppColors.primary,
+                                            color: isDark
+                                                ? AppColors.secondary
+                                                : AppColors.primary,
                                           ),
                                         ),
                                       ),
                                       IconButton(
                                         icon: Icon(
-                                          bookmarked ? Icons.star : Icons.star_border,
+                                          bookmarked
+                                              ? Icons.star
+                                              : Icons.star_border,
                                           color: AppColors.secondary,
                                           size: 24,
                                         ),
-                                        onPressed: () => controller.toggleBookmark(dua.id),
+                                        onPressed: () =>
+                                            controller.toggleBookmark(dua.id),
                                       ),
                                     ],
                                   ),
@@ -122,7 +135,9 @@ class DuaView extends GetView<DuaController> {
                                       textAlign: TextAlign.right,
                                       style: AppTheme.arabicStyle(
                                         fontSize: 24,
-                                        color: isDark ? Colors.white : AppColors.textLightPrimary,
+                                        color: isDark
+                                            ? Colors.white
+                                            : AppColors.textLightPrimary,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -134,7 +149,9 @@ class DuaView extends GetView<DuaController> {
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontStyle: FontStyle.italic,
-                                      color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                                      color: isDark
+                                          ? AppColors.textDarkSecondary
+                                          : AppColors.textLightSecondary,
                                       height: 1.3,
                                     ),
                                   ),
@@ -144,16 +161,25 @@ class DuaView extends GetView<DuaController> {
                                     dua.translation,
                                     style: TextStyle(
                                       fontSize: 15,
-                                      color: isDark ? Colors.white70 : AppColors.textLightPrimary,
+                                      color: isDark
+                                          ? Colors.white70
+                                          : AppColors.textLightPrimary,
                                       height: 1.4,
                                     ),
                                   ),
                                   const SizedBox(height: 12),
                                   // Reference Badge
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: isDark ? Colors.white.withOpacity(0.05) : AppColors.primary.withOpacity(0.06),
+                                      color: isDark
+                                          ? Colors.white.withValues(alpha: 0.05)
+                                          : AppColors.primary.withValues(
+                                              alpha: 0.06,
+                                            ),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -161,7 +187,9 @@ class DuaView extends GetView<DuaController> {
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
-                                        color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                                        color: isDark
+                                            ? AppColors.textDarkSecondary
+                                            : AppColors.textLightSecondary,
                                       ),
                                     ),
                                   ),
@@ -171,7 +199,6 @@ class DuaView extends GetView<DuaController> {
                           );
                         },
                       );
-
                     }),
                   ),
                 ),
@@ -195,12 +222,16 @@ class DuaView extends GetView<DuaController> {
           border: InputBorder.none,
           hintText: 'search_dua'.tr,
           hintStyle: TextStyle(
-            color: isDark ? AppColors.textDarkSecondary.withOpacity(0.5) : AppColors.textLightSecondary.withOpacity(0.5),
+            color: isDark
+                ? AppColors.textDarkSecondary.withValues(alpha: 0.5)
+                : AppColors.textLightSecondary.withValues(alpha: 0.5),
             fontSize: 14,
           ),
           icon: Icon(
             Icons.search,
-            color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+            color: isDark
+                ? AppColors.textDarkSecondary
+                : AppColors.textLightSecondary,
             size: 20,
           ),
         ),
@@ -230,16 +261,23 @@ class DuaView extends GetView<DuaController> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 250),
                 margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color: isSelected 
-                      ? AppColors.primary 
-                      : (isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.03)),
+                  color: isSelected
+                      ? AppColors.primary
+                      : (isDark
+                            ? Colors.white.withValues(alpha: 0.04)
+                            : Colors.black.withValues(alpha: 0.03)),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected 
-                        ? AppColors.primary 
-                        : (isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.08)),
+                    color: isSelected
+                        ? AppColors.primary
+                        : (isDark
+                              ? Colors.white.withValues(alpha: 0.08)
+                              : Colors.black.withValues(alpha: 0.08)),
                     width: 1,
                   ),
                 ),
@@ -251,10 +289,14 @@ class DuaView extends GetView<DuaController> {
                       cat['label']!.tr,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                        color: isSelected 
-                            ? Colors.white 
-                            : (isDark ? AppColors.textDarkPrimary : AppColors.textLightPrimary),
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        color: isSelected
+                            ? Colors.white
+                            : (isDark
+                                  ? AppColors.textDarkPrimary
+                                  : AppColors.textLightPrimary),
                       ),
                     ),
                   ],
@@ -267,6 +309,7 @@ class DuaView extends GetView<DuaController> {
     );
   }
 }
+
 extension ColorsExtension on Colors {
   static Color get whitee70 => Colors.white70;
 }

@@ -11,16 +11,10 @@ enum EventType {
   isha,
   tahajjud,
   makruh,
-  awwabin
+  awwabin,
 }
 
-enum PrayerStatus {
-  completed,
-  current,
-  upcoming,
-  missed,
-  disabled
-}
+enum PrayerStatus { completed, current, upcoming, missed, disabled }
 
 class IslamicEvent {
   final String title;

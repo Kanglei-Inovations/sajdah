@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+
 import 'package:intl/intl.dart';
 import '../../../core/services/clock_service.dart';
 import '../../../core/services/storage_service.dart';
@@ -14,7 +16,8 @@ import '../../../data/repository/mosque_repository.dart';
 class HomeController extends GetxController {
   final ClockService _clockService = Get.find<ClockService>();
   final StorageService _storageService = Get.find<StorageService>();
-  final NotificationService _notificationService = Get.find<NotificationService>();
+  final NotificationService _notificationService =
+      Get.find<NotificationService>();
   final PrayerRepository _repository = Get.find<PrayerRepository>();
   final MosqueRepository _mosqueRepository = MosqueRepository();
 
@@ -47,7 +50,7 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    
+
     // Load static content
     dailyHadith.value = _repository.getHadithOfTheDay();
     dailyDua.value = _repository.getDuaOfTheDay();
@@ -56,7 +59,6 @@ class HomeController extends GetxController {
     _refreshEvents(DateTime.now());
     _loadTracking();
     loadNearbyMosques();
-
 
     // Set up alarm notification schedule
     _scheduleAlarms();
@@ -136,7 +138,7 @@ class HomeController extends GetxController {
       final remaining = active.endTime.difference(now);
 
       currentRemainingStr.value = _formatDuration(remaining);
-      
+
       final progress = elapsed.inSeconds / totalDuration.inSeconds;
       currentProgress.value = progress.clamp(0.0, 1.0);
     } else {
@@ -160,14 +162,16 @@ class HomeController extends GetxController {
   void _loadTracking() {
     final dateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
     final data = _storageService.getTrackingForDate(dateStr);
-    
+
     final Map<String, String> tracking = {};
     for (final key in ['fajr', 'sunrise', 'zuhr', 'asr', 'maghrib', 'isha']) {
       if (data.containsKey(key)) {
         tracking[key] = data[key];
       } else {
         // Default based on time
-        final event = todayTimeline.firstWhereOrNull((e) => e.title.toLowerCase() == key);
+        final event = todayTimeline.firstWhereOrNull(
+          (e) => e.title.toLowerCase() == key,
+        );
         if (event != null && event.endTime.isBefore(DateTime.now())) {
           tracking[key] = 'missed'; // Unchecked past prayers default to missed
         } else {
@@ -180,7 +184,9 @@ class HomeController extends GetxController {
 
   void togglePrayerStatus(String prayerKey) {
     // Only allow toggling if the prayer has started or passed
-    final event = todayTimeline.firstWhereOrNull((e) => e.title.toLowerCase() == prayerKey);
+    final event = todayTimeline.firstWhereOrNull(
+      (e) => e.title.toLowerCase() == prayerKey,
+    );
     if (event == null || event.startTime.isAfter(DateTime.now())) return;
 
     final currentStatus = prayerTracking[prayerKey];
@@ -192,7 +198,7 @@ class HomeController extends GetxController {
     }
 
     prayerTracking[prayerKey] = nextStatus;
-    
+
     final dateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
     final data = Map<String, dynamic>.from(prayerTracking);
     _storageService.saveTrackingForDate(dateStr, data);
@@ -221,7 +227,7 @@ class HomeController extends GetxController {
       );
       nearbyMosques.assignAll(list);
     } catch (e) {
-      print('Error loading mosques: $e');
+      debugPrint('Error loading mosques: $e');
     } finally {
       isMosquesLoading.value = false;
     }
@@ -235,4 +241,3 @@ class HomeController extends GetxController {
     loadNearbyMosques();
   }
 }
-

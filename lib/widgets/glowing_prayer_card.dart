@@ -21,7 +21,8 @@ class GlowingPrayerCard extends StatefulWidget {
   State<GlowingPrayerCard> createState() => _GlowingPrayerCardState();
 }
 
-class _GlowingPrayerCardState extends State<GlowingPrayerCard> with SingleTickerProviderStateMixin {
+class _GlowingPrayerCardState extends State<GlowingPrayerCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
   late Animation<double> _glowAnimation;
 
@@ -30,7 +31,9 @@ class _GlowingPrayerCardState extends State<GlowingPrayerCard> with SingleTicker
     super.initState();
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 1500 ~/ 1000 == 0 ? 2 : 1), // 1.5 seconds pulse
+      duration: const Duration(
+        seconds: 1500 ~/ 1000 == 0 ? 2 : 1,
+      ), // 1.5 seconds pulse
     );
     _glowAnimation = Tween<double>(begin: 4.0, end: 12.0).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
@@ -74,31 +77,40 @@ class _GlowingPrayerCardState extends State<GlowingPrayerCard> with SingleTicker
     switch (widget.status) {
       case 'completed':
         opacity = 0.55;
-        cardBgColor = isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.02);
-        cardBorder = Border.all(color: Colors.grey.withOpacity(0.3), width: 1);
-        statusIcon = const Icon(Icons.check_circle, color: AppColors.primary, size: 18);
+        cardBgColor = isDark
+            ? Colors.white.withValues(alpha: 0.02)
+            : Colors.black.withValues(alpha: 0.02);
+        cardBorder = Border.all(
+          color: Colors.grey.withValues(alpha: 0.3),
+          width: 1,
+        );
+        statusIcon = const Icon(
+          Icons.check_circle,
+          color: AppColors.primary,
+          size: 18,
+        );
         break;
 
       case 'current':
         opacity = 1.0;
-        cardBgColor = AppColors.primary.withOpacity(0.12);
+        cardBgColor = AppColors.primary.withValues(alpha: 0.12);
         cardBorder = Border.all(color: AppColors.primary, width: 2);
         statusIcon = const Text('🟢', style: TextStyle(fontSize: 10));
-        
+
         // Glowing animation for current prayer
         glowShadows = [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.3),
+            color: AppColors.primary.withValues(alpha: 0.3),
             blurRadius: _glowAnimation.value,
             spreadRadius: _glowAnimation.value / 4,
-          )
+          ),
         ];
         break;
 
       case 'upcoming':
         opacity = 1.0;
         cardBorder = Border.all(
-          color: AppColors.secondary.withOpacity(0.6), 
+          color: AppColors.secondary.withValues(alpha: 0.6),
           width: 1.2,
         );
         statusIcon = const Text('⏳', style: TextStyle(fontSize: 11));
@@ -106,8 +118,11 @@ class _GlowingPrayerCardState extends State<GlowingPrayerCard> with SingleTicker
 
       case 'missed':
         opacity = 0.6;
-        cardBgColor = Colors.red.withOpacity(0.05);
-        cardBorder = Border.all(color: Colors.red.withOpacity(0.4), width: 1);
+        cardBgColor = Colors.red.withValues(alpha: 0.05);
+        cardBorder = Border.all(
+          color: Colors.red.withValues(alpha: 0.4),
+          width: 1,
+        );
         statusIcon = const Icon(Icons.cancel, color: Colors.red, size: 18);
         break;
     }
@@ -128,12 +143,13 @@ class _GlowingPrayerCardState extends State<GlowingPrayerCard> with SingleTicker
               opacity: opacity,
               child: GlassCard(
                 borderRadius: 20,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
                 border: cardBorder,
                 gradient: cardBgColor != Colors.transparent
-                    ? LinearGradient(
-                        colors: [cardBgColor, cardBgColor],
-                      )
+                    ? LinearGradient(colors: [cardBgColor, cardBgColor])
                     : null,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -146,9 +162,11 @@ class _GlowingPrayerCardState extends State<GlowingPrayerCard> with SingleTicker
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: widget.status == 'current' 
-                                ? AppColors.primary 
-                                : (isDark ? Colors.white : AppColors.textLightPrimary),
+                            color: widget.status == 'current'
+                                ? AppColors.primary
+                                : (isDark
+                                      ? Colors.white
+                                      : AppColors.textLightPrimary),
                           ),
                         ),
                         statusIcon,
@@ -163,7 +181,9 @@ class _GlowingPrayerCardState extends State<GlowingPrayerCard> with SingleTicker
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : AppColors.textLightPrimary,
+                            color: isDark
+                                ? Colors.white
+                                : AppColors.textLightPrimary,
                           ),
                         ),
                         Text(
@@ -171,7 +191,9 @@ class _GlowingPrayerCardState extends State<GlowingPrayerCard> with SingleTicker
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                            color: isDark
+                                ? AppColors.textDarkSecondary
+                                : AppColors.textLightSecondary,
                           ),
                         ),
                       ],

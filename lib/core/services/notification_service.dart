@@ -1,11 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
 import 'package:get/get.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import '../../data/models/islamic_event.dart';
 
 class NotificationService extends GetxService {
-  final FlutterLocalNotificationsPlugin _localNotifications = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _localNotifications =
+      FlutterLocalNotificationsPlugin();
 
   Future<NotificationService> init() async {
     tz.initializeTimeZones();
@@ -16,12 +19,14 @@ class NotificationService extends GetxService {
       // Fallback
     }
 
-    const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const DarwinInitializationSettings iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
+    const AndroidInitializationSettings androidSettings =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const DarwinInitializationSettings iosSettings =
+        DarwinInitializationSettings(
+          requestAlertPermission: true,
+          requestBadgePermission: true,
+          requestSoundPermission: true,
+        );
 
     const InitializationSettings initSettings = InitializationSettings(
       android: androidSettings,
@@ -40,13 +45,19 @@ class NotificationService extends GetxService {
 
   Future<void> requestPermissions() async {
     final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
-        _localNotifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+        _localNotifications
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
     if (androidImplementation != null) {
       await androidImplementation.requestNotificationsPermission();
     }
   }
 
-  Future<void> schedulePrayerAlarms(List<IslamicEvent> events, Map<String, int> alarmOffsets) async {
+  Future<void> schedulePrayerAlarms(
+    List<IslamicEvent> events,
+    Map<String, int> alarmOffsets,
+  ) async {
     // Cancel all previous scheduled alerts first to avoid duplication
     await _localNotifications.cancelAll();
 
@@ -67,15 +78,15 @@ class NotificationService extends GetxService {
 
       final tzScheduledTime = tz.TZDateTime.from(scheduledTime, tz.local);
 
-      const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-        'prayer_alarms_channel',
-        'Prayer Alarms',
-        channelDescription: 'Notifications for obligatory prayer times',
-        importance: Importance.max,
-        priority: Priority.high,
-        playSound: true,
-      );
-
+      const AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+            'prayer_alarms_channel',
+            'Prayer Alarms',
+            channelDescription: 'Notifications for obligatory prayer times',
+            importance: Importance.max,
+            priority: Priority.high,
+            playSound: true,
+          );
 
       const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
         sound: 'adhan.caf',
@@ -95,7 +106,7 @@ class NotificationService extends GetxService {
       } else if (offset < 0) {
         body = '${event.title} prayer begins in ${offset.abs()} minutes.';
       } else {
-        body = '${event.title} prayer started ${offset} minutes ago.';
+        body = '${event.title} prayer started $offset minutes ago.';
       }
 
       try {
@@ -108,9 +119,8 @@ class NotificationService extends GetxService {
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
       } catch (e) {
-        print('Error scheduling notification for ${event.title}: $e');
+        debugPrint('Error scheduling notification for ${event.title}: $e');
       }
     }
   }
 }
-

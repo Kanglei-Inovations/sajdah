@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
-
 class StorageService extends GetxService {
   late GetStorage _box;
 
@@ -13,24 +12,29 @@ class StorageService extends GetxService {
 
     // Auto-populate monthly timetable assets into storage for all 12 months
     final months = [
-      'january', 'february', 'march', 'april', 'may', 'june',
-      'july', 'august', 'september', 'october', 'november', 'december'
+      'january',
+      'february',
+      'march',
+      'april',
+      'may',
+      'june',
+      'july',
+      'august',
+      'september',
+      'october',
+      'november',
+      'december',
     ];
 
+    final Map<String, dynamic> combinedMap = Map<String, dynamic>.from(
+      manualTimetable,
+    );
 
-
-
-
-
-
-
-
-
-    final Map<String, dynamic> combinedMap = Map<String, dynamic>.from(manualTimetable);
-    
     for (final m in months) {
       try {
-        final jsonString = await rootBundle.loadString('assets/data/${m}_timetable.json');
+        final jsonString = await rootBundle.loadString(
+          'assets/data/${m}_timetable.json',
+        );
         final List<dynamic> jsonList = jsonDecode(jsonString);
         for (var item in jsonList) {
           if (item is Map<String, dynamic> && item.containsKey('date')) {
@@ -58,10 +62,8 @@ class StorageService extends GetxService {
     }
     saveManualTimetable(combinedMap);
 
-
     return this;
   }
-
 
   // Language Settings
   String get languageCode => _box.read('lang_code') ?? 'en';
@@ -95,15 +97,11 @@ class StorageService extends GetxService {
     if (stored != null) {
       return stored.map((key, value) => MapEntry(key.toString(), value as int));
     }
-    return {
-      'fajr': 0,
-      'zuhr': 0,
-      'asr': 0,
-      'maghrib': 0,
-      'isha': 0,
-    };
+    return {'fajr': 0, 'zuhr': 0, 'asr': 0, 'maghrib': 0, 'isha': 0};
   }
-  set prayerAlarms(Map<String, int> value) => _box.write('prayer_alarms', value);
+
+  set prayerAlarms(Map<String, int> value) =>
+      _box.write('prayer_alarms', value);
 
   // Bookmarked Duas
   List<String> get bookmarkedDuas =>
@@ -133,8 +131,9 @@ class StorageService extends GetxService {
   // Manual Timetable storage
   // Key format: 'manual_timetable'
   // Value: Map of 'yyyy-MM-dd' -> Map of prayer times
-  Map<String, dynamic> get manualTimetable => _box.read('manual_timetable') ?? {};
-  
+  Map<String, dynamic> get manualTimetable =>
+      _box.read('manual_timetable') ?? {};
+
   void saveManualTimetable(Map<String, dynamic> timetable) {
     _box.write('manual_timetable', timetable);
   }

@@ -10,7 +10,8 @@ class SplashView extends StatefulWidget {
   State<SplashView> createState() => _SplashViewState();
 }
 
-class _SplashViewState extends State<SplashView> with SingleTickerProviderStateMixin {
+class _SplashViewState extends State<SplashView>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
@@ -23,10 +24,16 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
       duration: const Duration(milliseconds: 2000),
     );
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.6, curve: Curves.easeIn)),
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.6, curve: Curves.easeIn),
+      ),
     );
     _scaleAnimation = Tween<double>(begin: 0.6, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.7, curve: Curves.elasticOut)),
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.7, curve: Curves.elasticOut),
+      ),
     );
 
     _controller.forward();
@@ -42,17 +49,14 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     // Force controller to be found
     Get.find<SplashController>();
-    
+
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AppColors.bgDark,
-              Color(0xFF070E0B),
-            ],
+            colors: [AppColors.bgDark, Color(0xFF070E0B)],
           ),
         ),
         child: Stack(
@@ -75,7 +79,10 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                       width: 210,
                       height: 210,
                       decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.secondary, width: 1),
+                        border: Border.all(
+                          color: AppColors.secondary,
+                          width: 1,
+                        ),
                         borderRadius: BorderRadius.circular(105),
                       ),
                     ),
@@ -91,33 +98,53 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Crescent & Star Emblem
+                      // User's Beautiful App Icon Badge
                       Container(
-                        padding: const EdgeInsets.all(24),
+                        width: 150,
+                        height: 150,
+                        padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.1),
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.secondary.withOpacity(0.2),
-                            width: 1.5,
-                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.4),
+                              blurRadius: 30,
+                              spreadRadius: 5,
+                            ),
+                            BoxShadow(
+                              color: AppColors.secondary.withValues(alpha: 0.3),
+                              blurRadius: 15,
+                              spreadRadius: 2,
+                            ),
+                          ],
                         ),
-                        child: Text(
-                          '☪',
-                          style: AppTheme.arabicStyle(
-                            fontSize: 72,
-                            color: AppColors.secondary,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(30),
+                          child: Image.asset(
+                            'assets/images/app_icon.png',
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 28),
                       // App Name
                       Text(
                         'app_name'.tr,
                         style: AppTheme.arabicStyle(
-                          fontSize: 48,
+                          fontSize: 44,
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      // Location & Purpose Subtitle
+                      Text(
+                        'Manipuri Namaz Timetable',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 2.0,
+                          color: AppColors.secondary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -127,7 +154,8 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                         child: Text(
                           'slogan'.tr,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
                                 color: AppColors.textDarkSecondary,
                                 fontStyle: FontStyle.italic,
                                 letterSpacing: 0.5,
@@ -144,5 +172,4 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
       ),
     );
   }
-
 }

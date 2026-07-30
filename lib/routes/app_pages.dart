@@ -25,8 +25,9 @@ class AppPages {
       page: () => const MainView(),
       binding: MainBinding(),
       transition: Transition.fadeIn,
-      transitionDuration: const Duration(milliseconds: 600),
+      transitionDuration: const Duration(milliseconds: 800),
     ),
+
     GetPage(
       name: AppRoutes.timetable,
       page: () => const TimetableView(),
@@ -35,4 +36,3 @@ class AppPages {
     ),
   ];
 }
-

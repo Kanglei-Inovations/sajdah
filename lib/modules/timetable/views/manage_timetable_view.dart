@@ -48,7 +48,7 @@ class ManageTimetableView extends GetView<TimetableController> {
                 const SizedBox(height: 10),
                 _buildMonthSelector(context),
                 const SizedBox(height: 16),
-                
+
                 // OCR & Paste Import Panel
                 _buildImportPanel(context),
                 const SizedBox(height: 16),
@@ -63,7 +63,10 @@ class ManageTimetableView extends GetView<TimetableController> {
 
                 // Title for Manual List
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 8,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -72,15 +75,25 @@ class ManageTimetableView extends GetView<TimetableController> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : AppColors.textLightPrimary,
+                          color: isDark
+                              ? Colors.white
+                              : AppColors.textLightPrimary,
                         ),
                       ),
                       TextButton.icon(
                         onPressed: () => _showClearConfirmationDialog(context),
-                        icon: const Icon(Icons.refresh, size: 16, color: Colors.redAccent),
+                        icon: const Icon(
+                          Icons.refresh,
+                          size: 16,
+                          color: Colors.redAccent,
+                        ),
                         label: const Text(
                           'Clear Month Override',
-                          style: TextStyle(color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -106,7 +119,10 @@ class ManageTimetableView extends GetView<TimetableController> {
                           margin: const EdgeInsets.only(bottom: 8),
                           child: GlassCard(
                             borderRadius: 16,
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
                             child: Row(
                               children: [
                                 // Date Column
@@ -118,14 +134,18 @@ class ManageTimetableView extends GetView<TimetableController> {
                                       style: TextStyle(
                                         fontSize: 22,
                                         fontWeight: FontWeight.bold,
-                                        color: isDark ? Colors.white : AppColors.textLightPrimary,
+                                        color: isDark
+                                            ? Colors.white
+                                            : AppColors.textLightPrimary,
                                       ),
                                     ),
                                     Text(
                                       DateFormat('EEE').format(date),
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                                        color: isDark
+                                            ? AppColors.textDarkSecondary
+                                            : AppColors.textLightSecondary,
                                       ),
                                     ),
                                   ],
@@ -133,40 +153,73 @@ class ManageTimetableView extends GetView<TimetableController> {
                                 const SizedBox(width: 16),
                                 const VerticalDivider(width: 1, thickness: 1),
                                 const SizedBox(width: 16),
-                                
+
                                 // Times Display
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Row(
-                                        children: [
-                                          _buildStatusBadge(isManual),
-                                        ],
+                                        children: [_buildStatusBadge(isManual)],
                                       ),
                                       const SizedBox(height: 6),
                                       SingleChildScrollView(
                                         scrollDirection: Axis.horizontal,
                                         child: Row(
                                           children: [
-                                            _buildTimeChip('Sehri', dayData['sehri'], isDark),
-                                            _buildTimeChip('Fajr', dayData['fajr'], isDark),
-                                            _buildTimeChip('Sunrise', dayData['sunrise'], isDark),
-                                            _buildTimeChip('Zuhr', dayData['zuhr'], isDark),
-                                            _buildTimeChip('Asr', dayData['asr'], isDark),
-                                            _buildTimeChip('Maghrib', dayData['maghrib'], isDark),
-                                            _buildTimeChip('Isha', dayData['isha'], isDark),
+                                            _buildTimeChip(
+                                              'Sehri',
+                                              dayData['sehri'],
+                                              isDark,
+                                            ),
+                                            _buildTimeChip(
+                                              'Fajr',
+                                              dayData['fajr'],
+                                              isDark,
+                                            ),
+                                            _buildTimeChip(
+                                              'Sunrise',
+                                              dayData['sunrise'],
+                                              isDark,
+                                            ),
+                                            _buildTimeChip(
+                                              'Zuhr',
+                                              dayData['zuhr'],
+                                              isDark,
+                                            ),
+                                            _buildTimeChip(
+                                              'Asr',
+                                              dayData['asr'],
+                                              isDark,
+                                            ),
+                                            _buildTimeChip(
+                                              'Maghrib',
+                                              dayData['maghrib'],
+                                              isDark,
+                                            ),
+                                            _buildTimeChip(
+                                              'Isha',
+                                              dayData['isha'],
+                                              isDark,
+                                            ),
                                           ],
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                
+
                                 // Edit Action
                                 IconButton(
-                                  icon: Icon(Icons.edit_outlined, color: AppColors.primary.withOpacity(0.8)),
-                                  onPressed: () => _openEditDialog(context, date, dayData),
+                                  icon: Icon(
+                                    Icons.edit_outlined,
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.8,
+                                    ),
+                                  ),
+                                  onPressed: () =>
+                                      _openEditDialog(context, date, dayData),
                                 ),
                               ],
                             ),
@@ -188,14 +241,14 @@ class ManageTimetableView extends GetView<TimetableController> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: isManual 
-            ? Colors.orange.withOpacity(0.15) 
-            : AppColors.primary.withOpacity(0.1),
+        color: isManual
+            ? Colors.orange.withValues(alpha: 0.15)
+            : AppColors.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: isManual 
-              ? Colors.orange.withOpacity(0.4) 
-              : AppColors.primary.withOpacity(0.3),
+          color: isManual
+              ? Colors.orange.withValues(alpha: 0.4)
+              : AppColors.primary.withValues(alpha: 0.3),
           width: 0.8,
         ),
       ),
@@ -215,22 +268,23 @@ class ManageTimetableView extends GetView<TimetableController> {
       margin: const EdgeInsets.only(right: 6),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.02),
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.04)
+            : Colors.black.withValues(alpha: 0.02),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 8, color: Colors.grey),
-          ),
+          Text(label, style: const TextStyle(fontSize: 8, color: Colors.grey)),
           Text(
             time,
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white.withOpacity(0.8) : AppColors.textLightPrimary,
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.8)
+                  : AppColors.textLightPrimary,
             ),
           ),
         ],
@@ -249,14 +303,16 @@ class ManageTimetableView extends GetView<TimetableController> {
             icon: const Icon(Icons.arrow_back_ios, size: 16),
             onPressed: () => controller.changeMonth(-1),
           ),
-          Obx(() => Text(
-                '${controller.monthNames[controller.selectedMonth.value - 1]} ${controller.selectedYear.value}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
-                ),
-              )),
+          Obx(
+            () => Text(
+              '${controller.monthNames[controller.selectedMonth.value - 1]} ${controller.selectedYear.value}',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.arrow_forward_ios, size: 16),
             onPressed: () => controller.changeMonth(1),
@@ -298,7 +354,10 @@ class ManageTimetableView extends GetView<TimetableController> {
                     children: [
                       CircularProgressIndicator(),
                       SizedBox(height: 10),
-                      Text('Running OCR & parsing times...', style: TextStyle(fontSize: 12)),
+                      Text(
+                        'Running OCR & parsing times...',
+                        style: TextStyle(fontSize: 12),
+                      ),
                     ],
                   ),
                 ),
@@ -309,28 +368,40 @@ class ManageTimetableView extends GetView<TimetableController> {
               children: [
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () => controller.scanTimetableImage(ImageSource.gallery),
+                    onPressed: () =>
+                        controller.scanTimetableImage(ImageSource.gallery),
                     icon: const Icon(Icons.photo_library_outlined, size: 16),
-                    label: const Text('Pick Image', style: TextStyle(fontSize: 12)),
+                    label: const Text(
+                      'Pick Image',
+                      style: TextStyle(fontSize: 12),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => controller.scanTimetableImage(ImageSource.camera),
+                    onPressed: () =>
+                        controller.scanTimetableImage(ImageSource.camera),
                     icon: const Icon(Icons.camera_alt_outlined, size: 16),
-                    label: const Text('Take Photo', style: TextStyle(fontSize: 12)),
+                    label: const Text(
+                      'Take Photo',
+                      style: TextStyle(fontSize: 12),
+                    ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       side: const BorderSide(color: AppColors.primary),
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                 ),
@@ -340,10 +411,16 @@ class ManageTimetableView extends GetView<TimetableController> {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.06)
+                          : Colors.black.withValues(alpha: 0.04),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.paste_rounded, color: AppColors.primary, size: 20),
+                    child: const Icon(
+                      Icons.paste_rounded,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
                   ),
                 ),
               ],
@@ -362,7 +439,10 @@ class ManageTimetableView extends GetView<TimetableController> {
       margin: const EdgeInsets.only(bottom: 16),
       child: GlassCard(
         borderRadius: 20,
-        border: Border.all(color: Colors.orange.withOpacity(0.6), width: 1.5),
+        border: Border.all(
+          color: Colors.orange.withValues(alpha: 0.6),
+          width: 1.5,
+        ),
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -372,18 +452,29 @@ class ManageTimetableView extends GetView<TimetableController> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.check_circle_outline, color: Colors.orange, size: 18),
+                    const Icon(
+                      Icons.check_circle_outline,
+                      color: Colors.orange,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Detected $count records',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.orange),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: Colors.orange,
+                      ),
                     ),
                   ],
                 ),
                 TextButton(
                   onPressed: () => controller.tempScannedTimetable.clear(),
-                  child: const Text('Discard', style: TextStyle(color: Colors.redAccent, fontSize: 12)),
-                )
+                  child: const Text(
+                    'Discard',
+                    style: TextStyle(color: Colors.redAccent, fontSize: 12),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -411,11 +502,17 @@ class ManageTimetableView extends GetView<TimetableController> {
                       children: [
                         Text(
                           DateFormat('dd EEE').format(date),
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
                         ),
                         Text(
                           'Fajr: ${times['fajr']} | Zuhr: ${times['zuhr']} | Maghrib: ${times['maghrib']} | Isha: ${times['isha']}',
-                          style: const TextStyle(fontSize: 10, color: Colors.grey),
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: Colors.grey,
+                          ),
                         ),
                       ],
                     ),
@@ -432,9 +529,14 @@ class ManageTimetableView extends GetView<TimetableController> {
                   backgroundColor: Colors.orange,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-                child: const Text('Confirm & Save Timetable', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                child: const Text(
+                  'Confirm & Save Timetable',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
               ),
             ),
           ],
@@ -443,7 +545,11 @@ class ManageTimetableView extends GetView<TimetableController> {
     );
   }
 
-  void _openEditDialog(BuildContext context, DateTime date, Map<String, dynamic> dayData) {
+  void _openEditDialog(
+    BuildContext context,
+    DateTime date,
+    Map<String, dynamic> dayData,
+  ) {
     final formKey = GlobalKey<FormState>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -467,7 +573,12 @@ class ManageTimetableView extends GetView<TimetableController> {
             color: isDark ? AppColors.cardDark : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
-          padding: EdgeInsets.fromLTRB(20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 24),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            MediaQuery.of(context).viewInsets.bottom + 24,
+          ),
           child: SingleChildScrollView(
             child: Form(
               key: formKey,
@@ -480,7 +591,7 @@ class ManageTimetableView extends GetView<TimetableController> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey.withOpacity(0.3),
+                        color: Colors.grey.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -488,7 +599,10 @@ class ManageTimetableView extends GetView<TimetableController> {
                   const SizedBox(height: 16),
                   Text(
                     'Edit Prayer Times - ${DateFormat('dd MMM yyyy').format(date)}',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   const Text(
@@ -496,7 +610,7 @@ class ManageTimetableView extends GetView<TimetableController> {
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // Text Fields
                   _buildTimeInputRow('Sehri Ends', controllers['sehri']!),
                   _buildTimeInputRow('Fajr Time', controllers['fajr']!),
@@ -505,9 +619,9 @@ class ManageTimetableView extends GetView<TimetableController> {
                   _buildTimeInputRow('Asr Time', controllers['asr']!),
                   _buildTimeInputRow('Maghrib Time', controllers['maghrib']!),
                   _buildTimeInputRow('Isha Time', controllers['isha']!),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   Row(
                     children: [
                       Expanded(
@@ -515,7 +629,9 @@ class ManageTimetableView extends GetView<TimetableController> {
                           onPressed: () => Navigator.pop(context),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                           child: const Text('Cancel'),
                         ),
@@ -534,7 +650,9 @@ class ManageTimetableView extends GetView<TimetableController> {
                                 'maghrib': controllers['maghrib']!.text,
                                 'isha': controllers['isha']!.text,
                               };
-                              final dateStr = DateFormat('yyyy-MM-dd').format(date);
+                              final dateStr = DateFormat(
+                                'yyyy-MM-dd',
+                              ).format(date);
                               controller.saveManualDay(dateStr, times);
                               Navigator.pop(context);
                             }
@@ -543,7 +661,9 @@ class ManageTimetableView extends GetView<TimetableController> {
                             backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
                           child: const Text('Save Times'),
                         ),
@@ -577,10 +697,18 @@ class ManageTimetableView extends GetView<TimetableController> {
               height: 44,
               child: TextFormField(
                 controller: controller,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
                 decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                   hintText: 'e.g. 05:45 AM',
                 ),
                 validator: (val) {
@@ -606,8 +734,13 @@ class ManageTimetableView extends GetView<TimetableController> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: isDark ? AppColors.cardDark : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('Paste Timetable Text', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            'Paste Timetable Text',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -622,8 +755,11 @@ class ManageTimetableView extends GetView<TimetableController> {
                 maxLines: 8,
                 style: const TextStyle(fontSize: 12),
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  hintText: 'e.g.\n1 Fri 04:30 05:45 12:15 15:45 18:45 20:00\n2 Sat 04:31 05:46 12:15 15:46 18:46 20:01',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  hintText:
+                      'e.g.\n1 Fri 04:30 05:45 12:15 15:45 18:45 20:00\n2 Sat 04:31 05:46 12:15 15:46 18:46 20:01',
                 ),
               ),
             ],
@@ -644,7 +780,9 @@ class ManageTimetableView extends GetView<TimetableController> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: const Text('Parse'),
             ),
@@ -661,8 +799,13 @@ class ManageTimetableView extends GetView<TimetableController> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: isDark ? AppColors.cardDark : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('Clear overrides?', style: TextStyle(fontWeight: FontWeight.bold)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            'Clear overrides?',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           content: const Text(
             'This will clear all manual prayer times for this month and revert them to default calculations.',
           ),
@@ -676,7 +819,13 @@ class ManageTimetableView extends GetView<TimetableController> {
                 controller.clearMonthTimetable();
                 Navigator.pop(context);
               },
-              child: const Text('Clear Override', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Clear Override',
+                style: TextStyle(
+                  color: Colors.redAccent,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );

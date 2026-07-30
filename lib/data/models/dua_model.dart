@@ -20,25 +20,24 @@ class DuaModel {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'categoryKey': categoryKey,
-        'arabic': arabic,
-        'transliteration': transliteration,
-        'translation': translation,
-        'reference': reference,
-        'isFavorite': isFavorite,
-      };
+    'id': id,
+    'title': title,
+    'categoryKey': categoryKey,
+    'arabic': arabic,
+    'transliteration': transliteration,
+    'translation': translation,
+    'reference': reference,
+    'isFavorite': isFavorite,
+  };
 
   factory DuaModel.fromJson(Map<String, dynamic> json) => DuaModel(
-        id: json['id'],
-        title: json['title'] ?? 'Dua',
-        categoryKey: json['categoryKey'],
-        arabic: json['arabic'],
-        transliteration: json['transliteration'],
-        translation: json['translation'],
-        reference: json['reference'],
-        isFavorite: json['isFavorite'] ?? false,
-      );
+    id: json['id'],
+    title: json['title'] ?? 'Dua',
+    categoryKey: json['categoryKey'],
+    arabic: json['arabic'],
+    transliteration: json['transliteration'],
+    translation: json['translation'],
+    reference: json['reference'],
+    isFavorite: json['isFavorite'] ?? false,
+  );
 }
-
