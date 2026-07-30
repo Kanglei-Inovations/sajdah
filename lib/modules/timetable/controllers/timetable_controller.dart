@@ -50,45 +50,52 @@ class TimetableController extends GetxController {
 
     for (int day = 1; day <= daysInMonth; day++) {
       final date = DateTime(year, month, day);
-      final events = PrayerEngine.generateEventsForDate(
-        date,
-        latitude: _storageService.latitude,
-        longitude: _storageService.longitude,
-        method: _storageService.calculationMethod,
-        asrMethod: _storageService.asrMethod,
-      );
-
-      final fajr = events.firstWhereOrNull((e) => e.title == 'Fajr')?.startTime;
-      final sunrise = events.firstWhereOrNull((e) => e.title == 'Sunrise')?.startTime;
-      final zuhr = events.firstWhereOrNull((e) => e.title == 'Zuhr')?.startTime;
-      final asr = events.firstWhereOrNull((e) => e.title == 'Asr')?.startTime;
-      final maghrib = events.firstWhereOrNull((e) => e.title == 'Maghrib')?.startTime;
-      final isha = events.firstWhereOrNull((e) => e.title == 'Isha')?.startTime;
-      final sehriEnds = events.firstWhereOrNull((e) => e.title == 'Sehri Ends')?.endTime;
+      final dateStr = DateFormat('yyyy-MM-dd').format(date);
+      final manualMap = _storageService.getManualTimesForDate(dateStr) ?? {};
 
       final isToday = today.year == date.year && today.month == date.month && today.day == date.day;
-
-      // Also check if we have manual entry specifically for formatting
-      final dateStr = DateFormat('yyyy-MM-dd').format(date);
-      final isManual = _storageService.getManualTimesForDate(dateStr) != null;
+      final isManual = manualMap.isNotEmpty;
 
       list.add({
         'date': date,
         'dayStr': DateFormat('dd EEE').format(date),
-        'sehri': sehriEnds != null ? DateFormat('hh:mm a').format(sehriEnds) : '--:--',
-        'fajr': fajr != null ? DateFormat('hh:mm a').format(fajr) : '--:--',
-        'sunrise': sunrise != null ? DateFormat('hh:mm a').format(sunrise) : '--:--',
-        'zuhr': zuhr != null ? DateFormat('hh:mm a').format(zuhr) : '--:--',
-        'asr': asr != null ? DateFormat('hh:mm a').format(asr) : '--:--',
-        'maghrib': maghrib != null ? DateFormat('hh:mm a').format(maghrib) : '--:--',
-        'isha': isha != null ? DateFormat('hh:mm a').format(isha) : '--:--',
+        'sehri': manualMap['sehri'] ?? '--:--',
+        'fajr': manualMap['fajr'] ?? '--:--',
+        'sunrise': manualMap['sunrise'] ?? '--:--',
+        'ishraq': manualMap['ishraq'] ?? '--:--',
+        'numit_yungba': manualMap['numit_yungba'] ?? '--:--',
+        'zuhr': manualMap['zuhr'] ?? '--:--',
+        'asr': manualMap['asr'] ?? '--:--',
+        'makruh': manualMap['makruh'] ?? '--:--',
+        'maghrib': manualMap['maghrib'] ?? '--:--',
+        'isha': manualMap['isha'] ?? '--:--',
         'isToday': isToday,
         'isManual': isManual,
       });
     }
 
-    monthlyTimetable.assignAll(list);
+
+    final upcomingOrTodayList = <Map<String, dynamic>>[];
+    final passedList = <Map<String, dynamic>>[];
+
+    final todayStart = DateTime(today.year, today.month, today.day);
+
+    for (var item in list) {
+      final itemDate = item['date'] as DateTime;
+      final itemStart = DateTime(itemDate.year, itemDate.month, itemDate.day);
+
+      if (itemStart.isBefore(todayStart)) {
+        passedList.add(item);
+      } else {
+        upcomingOrTodayList.add(item);
+      }
+    }
+
+    // Sort upcoming/today in ascending order, and append passed days at bottom
+    monthlyTimetable.assignAll([...upcomingOrTodayList, ...passedList]);
   }
+
+
 
   void changeMonth(int offset) {
     int month = selectedMonth.value + offset;

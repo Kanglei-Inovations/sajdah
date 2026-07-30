@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+
 import '../controllers/home_controller.dart';
 import '../../../widgets/glass_card.dart';
 import '../../../widgets/glass_hero_card.dart';
@@ -39,7 +43,7 @@ class HomeView extends GetView<HomeController> {
                 _buildHeader(context),
                 const SizedBox(height: 24),
 
-                // 2. Upcoming Event Hero Card (Glass Centerpiece)
+                // 2. Combined Hero Centerpiece (Upcoming Event + Current Active Prayer Strip)
                 Obx(() {
                   final nextEvent = controller.upcomingEvent.value;
                   final eventTitle = nextEvent != null ? '${nextEvent.title} Prayer' : 'No Event';
@@ -48,18 +52,24 @@ class HomeView extends GetView<HomeController> {
                       : '--:--';
                   final countdown = controller.countdownStr.value;
                   final progress = controller.currentProgress.value;
+
+                  final active = controller.currentEvent.value;
+                  final currentTitle = active != null ? active.title.tr : null;
+                  final currentTime = active != null ? TimeOfDay.fromDateTime(active.startTime).format(context) : null;
+                  final currentRemaining = controller.currentRemainingStr.value;
+
                   return GlassHeroCard(
                     title: eventTitle,
                     timeString: eventTime,
                     countdown: countdown,
                     progress: progress,
+                    currentTitle: currentTitle,
+                    currentTime: currentTime,
+                    currentRemaining: currentRemaining,
                   );
                 }),
                 const SizedBox(height: 24),
 
-                // 3. Current Prayer status strip
-                _buildCurrentPrayerStrip(context),
-                const SizedBox(height: 24),
 
                 // 4. Prayer Timeline (Horizontal cards showing status)
                 Text(
@@ -70,31 +80,30 @@ class HomeView extends GetView<HomeController> {
                 _buildHorizontalTimeline(context),
                 const SizedBox(height: 24),
 
-                // 5. Today's Full Timetable Grid
-                Text(
-                  'timetable'.tr,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20),
+                // 5. Today's Full Timetable Grid with Navigation Arrow >
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'timetable'.tr,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_forward_ios, size: 18, color: AppColors.primary),
+                      onPressed: () => Get.toNamed('/timetable'),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 _buildTodayTimetableGrid(context),
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
 
-                // 6. Hadith of the Day Card
-                _buildDailyHadithCard(context),
-                const SizedBox(height: 24),
-
-                // 7. Daily Dua Card
-                _buildDailyDuaCard(context),
-                const SizedBox(height: 24),
-
-                // 8. Qibla Direction Placeholder Card
-                _buildQiblaCard(context),
-                const SizedBox(height: 24),
-
-                // 9. Nearby Mosque Section (Coming Soon)
+                // 6. Nearby Mosque Section
                 _buildNearbyMosqueSection(context),
+
               ],
             ),
+
           ),
         ),
       ),
@@ -168,88 +177,24 @@ class HomeView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildCurrentPrayerStrip(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Obx(() {
-      final active = controller.currentEvent.value;
-      if (active == null) return const SizedBox();
-      final formattedStart = TimeOfDay.fromDateTime(active.startTime).format(context);
-      
-      return GlassCard(
-        borderRadius: 18,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'current_prayer'.tr,
-                  style: TextStyle(
-                    fontSize: 11,
-                    letterSpacing: 0.5,
-                    color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Text(
-                      active.title.tr,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '• $formattedStart',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  'remaining'.tr,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  controller.currentRemainingStr.value,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    });
-  }
+
 
   Widget _buildHorizontalTimeline(BuildContext context) {
     return SizedBox(
       height: 120,
       child: Obx(() {
-        // Find Fajr, Sunrise, Zuhr, Asr, Maghrib, Isha from timeline
+        // Filter timeline to include only current or upcoming events
         final keys = ['fajr', 'sunrise', 'zuhr', 'asr', 'maghrib', 'isha'];
         final timelineEvents = controller.todayTimeline
             .where((e) => keys.contains(e.title.toLowerCase()))
+            .where((e) => e.status == PrayerStatus.current || e.status == PrayerStatus.upcoming || e.startTime.isAfter(DateTime.now()))
             .toList();
+
+        if (timelineEvents.isEmpty) {
+          return const Center(
+            child: Text('All obligatory prayers completed for today 🎉', style: TextStyle(fontSize: 12, color: Colors.grey)),
+          );
+        }
 
         return ListView.builder(
           scrollDirection: Axis.horizontal,
@@ -276,281 +221,167 @@ class HomeView extends GetView<HomeController> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
     return Obx(() {
-      final items = controller.todayTimeline;
-      if (items.isEmpty) return const SizedBox();
+      controller.todayTimeline.length;
 
-      return GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: items.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          mainAxisExtent: 68,
-        ),
-        itemBuilder: (context, index) {
-          final event = items[index];
-          final formattedTime = TimeOfDay.fromDateTime(event.startTime).format(context);
-          final isCurrent = event.status == PrayerStatus.current;
-          
-          return GlassCard(
-            borderRadius: 16,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            border: isCurrent 
-                ? Border.all(color: AppColors.secondary.withOpacity(0.8), width: 1.5)
-                : null,
-            gradient: isCurrent 
-                ? LinearGradient(colors: [AppColors.secondary.withOpacity(0.08), AppColors.secondary.withOpacity(0.08)])
-                : null,
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: isCurrent 
-                        ? AppColors.secondary.withOpacity(0.2) 
-                        : (isDark ? Colors.white.withOpacity(0.05) : AppColors.primary.withOpacity(0.05)),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    event.icon,
-                    style: const TextStyle(fontSize: 16),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        event.title.tr,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: isCurrent 
-                              ? AppColors.secondary 
-                              : (isDark ? Colors.white : AppColors.textLightPrimary),
-                        ),
-                      ),
-                      Text(
-                        formattedTime,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+      final now = DateTime.now();
+      final dateStr = DateFormat('yyyy-MM-dd').format(now);
+      final manualMap = controller.storageService.getManualTimesForDate(dateStr) ?? {};
+
+      DateTime? parseTime(String? timeStr) {
+        if (timeStr == null || timeStr == '--:--') return null;
+        try {
+          var clean = timeStr.trim().replaceAllMapped(
+            RegExp(r'^(\d{1,2})\.(\d{2})(\s*(?:AM|PM|am|pm))?$'),
+            (m) => '${m[1]}:${m[2]}${m[3] ?? ""}',
           );
-        },
-      );
-    });
-  }
+          final match = RegExp(r'^(\d{1,2}):(\d{2})\s*(AM|PM)?$', caseSensitive: false).firstMatch(clean);
+          if (match != null) {
+            int h = int.parse(match.group(1)!);
+            int m = int.parse(match.group(2)!);
+            final ampm = match.group(3)?.toUpperCase();
+            if (ampm == 'PM' && h < 12) h += 12;
+            if (ampm == 'AM' && h == 12) h = 0;
+            return DateTime(now.year, now.month, now.day, h, m);
+          }
+        } catch (_) {}
+        return null;
+      }
 
-  Widget _buildDailyHadithCard(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
-    return Obx(() {
-      final hadith = controller.dailyHadith;
-      if (hadith.isEmpty) return const SizedBox();
+      final rawItems = [
+        {'title': 'Sahri Loishinba', 'icon': '🌙', 'time': manualMap['sehri'] ?? '--:--'},
+        {'title': 'Fajar Namaz', 'icon': '🕌', 'time': manualMap['fajr'] ?? '--:--'},
+        {'title': 'Numit Thokpa', 'icon': '🌅', 'time': manualMap['sunrise'] ?? '--:--'},
+        {'title': 'Ishraq Namaz', 'icon': '☀️', 'time': manualMap['ishraq'] ?? '--:--'},
+        {'title': 'Numit Yungba', 'icon': '🌞', 'time': manualMap['numit_yungba'] ?? '--:--'},
+        {'title': 'Zuhar Namaz', 'icon': '🕌', 'time': manualMap['zuhr'] ?? '--:--'},
+        {'title': 'Asar Namaz', 'icon': '🕌', 'time': manualMap['asr'] ?? '--:--'},
+        {'title': 'Makruh Matam', 'icon': '⚠️', 'time': manualMap['makruh'] ?? '--:--'},
+        {'title': 'Maghrib Namaz Iftar', 'icon': '🌇', 'time': manualMap['maghrib'] ?? '--:--'},
+        {'title': 'Esha Namaz', 'icon': '🕌', 'time': manualMap['isha'] ?? '--:--'},
+      ];
 
-      return GlassCard(
-        borderRadius: 24,
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Text('📚', style: TextStyle(fontSize: 18)),
-                const SizedBox(width: 8),
-                Text(
-                  'daily_hadith'.tr,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? AppColors.secondary : AppColors.primary,
-                  ),
+      // Sort items into active/upcoming first, and passed items last
+      final upcomingOrCurrentItems = <Map<String, dynamic>>[];
+      final passedItems = <Map<String, dynamic>>[];
+
+      for (final item in rawItems) {
+        final t = parseTime(item['time'] as String);
+        bool isPast = false;
+        if (t != null) {
+          final diff = now.difference(t).inMinutes;
+          if (diff >= 45) {
+            isPast = true;
+          }
+        }
+        if (isPast) {
+          passedItems.add(item);
+        } else {
+          upcomingOrCurrentItems.add(item);
+        }
+      }
+
+      final items = [...upcomingOrCurrentItems, ...passedItems];
+
+      final double gridHeight = ((items.length / 2).ceil()) * (68.0 + 10.0) - 10.0;
+
+      return SizedBox(
+        height: gridHeight,
+        child: GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: items.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            mainAxisExtent: 68,
+          ),
+          itemBuilder: (context, index) {
+            final item = items[index];
+            final t = parseTime(item['time'] as String);
+            
+            bool isPast = false;
+            bool isCurrent = false;
+            
+            if (t != null) {
+              final diff = now.difference(t).inMinutes;
+              if (diff >= 45) {
+                isPast = true;
+              } else if (diff >= 0 && diff < 45) {
+                isCurrent = true;
+              }
+            }
+
+            final cardBorder = isCurrent
+                ? Border.all(color: AppColors.primary, width: 1.5)
+                : (isPast
+                    ? Border.all(color: Colors.transparent)
+                    : Border.all(color: AppColors.secondary.withOpacity(0.3), width: 1));
+
+            final cardOpacity = isPast ? 0.45 : 1.0;
+
+            return Opacity(
+              opacity: cardOpacity,
+              child: GlassCard(
+                borderRadius: 16,
+                border: cardBorder,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: isCurrent
+                            ? AppColors.primary.withOpacity(0.2)
+                            : (isDark ? Colors.white.withOpacity(0.05) : AppColors.primary.withOpacity(0.05)),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        item['icon'] as String,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            item['title'] as String,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: isCurrent ? FontWeight.w900 : FontWeight.bold,
+                              color: isCurrent
+                                  ? AppColors.primary
+                                  : (isDark ? Colors.white : AppColors.textLightPrimary),
+                            ),
+                          ),
+                          Text(
+                            item['time'] as String,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+                              color: isCurrent
+                                  ? AppColors.primary
+                                  : (isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            // Arabic Text
-            Container(
-              width: double.infinity,
-              alignment: Alignment.centerRight,
-              child: Text(
-                hadith['arabic'] ?? '',
-                textAlign: TextAlign.right,
-                style: AppTheme.arabicStyle(
-                  fontSize: 18,
-                  color: isDark ? Colors.white.withOpacity(0.9) : AppColors.textLightPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            // English translation
-            Text(
-              '"${hadith['english'] ?? ''}"',
-              style: TextStyle(
-                fontSize: 14,
-                fontStyle: FontStyle.italic,
-                color: isDark ? Colors.white70 : AppColors.textLightPrimary.withOpacity(0.9),
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 12),
-            // Reference
-            Text(
-              '— ${hadith['reference'] ?? ''}',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
-              ),
-            ),
-          ],
+            );
+          },
         ),
       );
     });
   }
 
-  Widget _buildDailyDuaCard(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Obx(() {
-      final dua = controller.dailyDua.value;
-      if (dua == null) return const SizedBox();
-
-      return GlassCard(
-        borderRadius: 24,
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Text('🤲', style: TextStyle(fontSize: 18)),
-                const SizedBox(width: 8),
-                Text(
-                  'daily_dua'.tr,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? AppColors.secondary : AppColors.primary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            // Arabic text
-            Container(
-              width: double.infinity,
-              alignment: Alignment.centerRight,
-              child: Text(
-                dua.arabic,
-                textAlign: TextAlign.right,
-                style: AppTheme.arabicStyle(
-                  fontSize: 20,
-                  color: isDark ? Colors.white.withOpacity(0.9) : AppColors.textLightPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            // Transliteration
-            Text(
-              dua.transliteration,
-              style: TextStyle(
-                fontSize: 13,
-                fontStyle: FontStyle.italic,
-                color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Translation
-            Text(
-              dua.translation,
-              style: TextStyle(
-                fontSize: 14,
-                color: isDark ? Colors.white70 : AppColors.textLightPrimary,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 12),
-            // Reference
-            Text(
-              '— ${dua.reference}',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
-              ),
-            ),
-          ],
-        ),
-      );
-    });
-  }
-
-  Widget _buildQiblaCard(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return GlassCard(
-      borderRadius: 24,
-      padding: const EdgeInsets.all(20),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '🧭 Qibla Finder',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : AppColors.textLightPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Find the exact Kaaba direction from your location. Dynamic compass coming soon.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          // Cute static compass layout placeholder
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.05) : AppColors.primary.withOpacity(0.05),
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.secondary.withOpacity(0.5), width: 1.5),
-            ),
-            child: Center(
-              child: Transform.rotate(
-                angle: -0.4, // Tilt angle
-                child: const Text('🧭', style: TextStyle(fontSize: 32)),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildNearbyMosqueSection(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -558,45 +389,157 @@ class HomeView extends GetView<HomeController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'nearby_mosque'.tr,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'nearby_mosque'.tr,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20),
+            ),
+            IconButton(
+              icon: const Icon(Icons.refresh, size: 20, color: AppColors.primary),
+              onPressed: () => controller.loadNearbyMosques(),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
-        GlassCard(
-          borderRadius: 20,
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              const Text('📍', style: TextStyle(fontSize: 24)),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'coming_soon'.tr,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? AppColors.secondary : AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Integration with Google Maps API to show the nearest mosques around you.',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
-                      ),
-                    ),
-                  ],
-                ),
+        Obx(() {
+          if (controller.isMosquesLoading.value) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: CircularProgressIndicator(color: AppColors.primary),
               ),
-            ],
-          ),
-        ),
+            );
+          }
+
+          final mosques = controller.nearbyMosques;
+          if (mosques.isEmpty) {
+            return GlassCard(
+              borderRadius: 20,
+              padding: const EdgeInsets.all(20),
+              child: const Row(
+                children: [
+                  Text('📍', style: TextStyle(fontSize: 24)),
+                  SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      'No nearby mosques found. Try expanding location radius.',
+                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: mosques.length,
+            itemBuilder: (context, index) {
+              final mosque = mosques[index];
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: GlassCard(
+                  borderRadius: 20,
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: isDark ? Colors.white.withOpacity(0.06) : AppColors.primary.withOpacity(0.08),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Text('🕌', style: TextStyle(fontSize: 24)),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              mosque.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? Colors.white : AppColors.textLightPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              mosque.address,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                if (mosque.rating != null) ...[
+                                  const Icon(Icons.star, size: 14, color: Colors.amber),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '${mosque.rating}',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: isDark ? Colors.white70 : AppColors.textLightPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                ],
+                                Icon(Icons.near_me, size: 13, color: AppColors.secondary),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${mosque.distanceKm.toStringAsFixed(1)} km away',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.secondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      // Direction Navigation Button
+                      IconButton(
+                        icon: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(Icons.directions, color: Colors.white, size: 20),
+                        ),
+                        onPressed: () async {
+                          final Uri googleMapsUrl = Uri.parse(
+                            'https://www.google.com/maps/dir/?api=1&destination=${mosque.latitude},${mosque.longitude}&destination_place_id=${mosque.placeId}',
+                          );
+                          if (await canLaunchUrl(googleMapsUrl)) {
+                            await launchUrl(googleMapsUrl, mode: LaunchMode.externalApplication);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        }),
       ],
     );
   }
 }
+

@@ -8,6 +8,9 @@ class GlassHeroCard extends StatefulWidget {
   final String timeString;
   final String countdown;
   final double progress;
+  final String? currentTitle;
+  final String? currentTime;
+  final String? currentRemaining;
 
   const GlassHeroCard({
     super.key,
@@ -15,7 +18,11 @@ class GlassHeroCard extends StatefulWidget {
     required this.timeString,
     required this.countdown,
     required this.progress,
+    this.currentTitle,
+    this.currentTime,
+    this.currentRemaining,
   });
+
 
   @override
   State<GlassHeroCard> createState() => _GlassHeroCardState();
@@ -30,16 +37,14 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
   void initState() {
     super.initState();
     
-    // Continuous floating particles loop
+    // Continuous floating particles loop with AnimatedBuilder
     _particleController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 10),
     )..addListener(() {
-        setState(() {
-          for (var p in _particles) {
-            p.update();
-          }
-        });
+        for (var p in _particles) {
+          p.update();
+        }
       })..repeat();
 
     // Pulse animation for the countdown
@@ -48,6 +53,7 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
       duration: const Duration(seconds: 2),
     )..repeat(reverse: true);
   }
+
 
   @override
   void dispose() {
@@ -78,148 +84,218 @@ class _GlassHeroCardState extends State<GlassHeroCard> with TickerProviderStateM
                 AppColors.secondary.withOpacity(0.05),
               ],
       ),
-      child: SizedBox(
-        height: 230,
-        child: Stack(
-          children: [
-            // 1. Painted Mosque Silhouette at the bottom
-            Positioned.fill(
-              child: CustomPaint(
-                painter: MosqueSilhouettePainter(
-                  color: isDark 
-                      ? AppColors.primary.withOpacity(0.15) 
-                      : AppColors.primary.withOpacity(0.08),
-                ),
+      child: Stack(
+        children: [
+          // 1. Painted Mosque Silhouette at the bottom
+          Positioned.fill(
+            child: CustomPaint(
+              painter: MosqueSilhouettePainter(
+                color: isDark 
+                    ? AppColors.primary.withOpacity(0.15) 
+                    : AppColors.primary.withOpacity(0.08),
               ),
             ),
+          ),
 
-            // 2. Animated floating gold particles
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _ParticlePainter(particles: _particles),
-              ),
+          // 2. Animated floating gold particles
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: _particleController,
+              builder: (context, child) {
+                return CustomPaint(
+                  painter: _ParticlePainter(particles: _particles),
+                );
+              },
             ),
+          ),
 
-            // 3. Card Content
-            Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Text('🕌', style: TextStyle(fontSize: 16)),
-                          const SizedBox(width: 6),
-                          Text(
-                            'UPCOMING',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.5,
-                              color: isDark ? AppColors.secondary : AppColors.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: isDark 
-                              ? Colors.white.withOpacity(0.08) 
-                              : AppColors.primary.withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          widget.timeString,
+
+          // 3. Card Content
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Text('🕌', style: TextStyle(fontSize: 15)),
+                        const SizedBox(width: 6),
+                        Text(
+                          'UPCOMING PRAYER',
                           style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: isDark ? Colors.white70 : AppColors.textLightPrimary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.2,
+                            color: isDark ? AppColors.secondary : AppColors.primary,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // Event Title
-                  Text(
-                    widget.title,
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: -0.5,
-                      color: isDark ? Colors.white : AppColors.textLightPrimary,
+                      ],
                     ),
-                  ),
-                  const Spacer(),
-                  // Starts In + Countdown
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Starts In',
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: isDark 
+                            ? Colors.white.withOpacity(0.08) 
+                            : AppColors.primary.withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        widget.timeString,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white70 : AppColors.textLightPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                // Event Title & Countdown Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      widget.title,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -0.5,
+                        color: isDark ? Colors.white : AppColors.textLightPrimary,
+                      ),
+                    ),
+                    // Ripple glow countdown text
+                    AnimatedBuilder(
+                      animation: _pulseController,
+                      builder: (context, child) {
+                        final scale = 1.0 + (_pulseController.value * 0.03);
+                        return Transform.scale(
+                          scale: scale,
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            widget.countdown,
                             style: TextStyle(
-                              fontSize: 12,
-                              color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.secondary,
+                              shadows: [
+                                Shadow(
+                                  color: AppColors.secondary.withOpacity(0.4 * _pulseController.value),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 0),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          // Ripple glow countdown text
-                          AnimatedBuilder(
-                            animation: _pulseController,
-                            builder: (context, child) {
-                              final scale = 1.0 + (_pulseController.value * 0.03);
-                              return Transform.scale(
-                                scale: scale,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  widget.countdown,
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                // Progress bar
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: widget.progress,
+                    color: AppColors.secondary,
+                    backgroundColor: isDark 
+                        ? Colors.white.withOpacity(0.1) 
+                        : AppColors.primary.withOpacity(0.1),
+                    minHeight: 3,
+                  ),
+                ),
+
+                // Integrated Current Prayer Strip
+                if (widget.currentTitle != null) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.black.withOpacity(0.25) : Colors.white.withOpacity(0.55),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.primary.withOpacity(0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'ACTIVE NOW',
                                   style: TextStyle(
-                                    fontSize: 36,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.secondary,
-                                    shadows: [
-                                      Shadow(
-                                        color: AppColors.secondary.withOpacity(0.4 * _pulseController.value),
-                                        blurRadius: 12,
-                                        offset: const Offset(0, 0),
-                                      ),
-                                    ],
+                                    fontSize: 8.5,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.8,
+                                    color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
                                   ),
                                 ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // Bottom tiny progress bar of current state
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: widget.progress,
-                      color: AppColors.secondary,
-                      backgroundColor: isDark 
-                          ? Colors.white.withOpacity(0.1) 
-                          : AppColors.primary.withOpacity(0.1),
-                      minHeight: 4,
+                                Text(
+                                  '${widget.currentTitle} • ${widget.currentTime}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark ? Colors.white : AppColors.textLightPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              'REMAINING',
+                              style: TextStyle(
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.8,
+                                color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                              ),
+                            ),
+                            Text(
+                              widget.currentRemaining ?? '00:00:00',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+
+
     );
   }
 }

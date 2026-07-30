@@ -45,7 +45,13 @@ class PrayerEngine {
   static DateTime? _parseManualTime(DateTime date, String? timeStr) {
     if (timeStr == null || timeStr.trim().isEmpty || timeStr == '--:--') return null;
     try {
-      final cleanStr = timeStr.trim().replaceAll(RegExp(r'\s+'), ' ');
+      var cleanStr = timeStr.trim().replaceAll(RegExp(r'\s+'), ' ');
+      // Handle dot format e.g. "3.18 AM" -> "3:18 AM"
+      cleanStr = cleanStr.replaceAllMapped(
+        RegExp(r'^(\d{1,2})\.(\d{2})(\s*(?:AM|PM|am|pm))?$'),
+        (m) => '${m[1]}:${m[2]}${m[3] ?? ""}',
+      );
+
       int hour = 0;
       int minute = 0;
       
@@ -79,6 +85,7 @@ class PrayerEngine {
       return null;
     }
   }
+
 
   static DateTime getFajrForDate(DateTime date, Coordinates coordinates, CalculationParameters params) {
     try {

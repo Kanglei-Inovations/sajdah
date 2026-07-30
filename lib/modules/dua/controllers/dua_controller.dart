@@ -7,25 +7,30 @@ class DuaController extends GetxController {
   final StorageService _storageService = Get.find<StorageService>();
   final PrayerRepository _repository = Get.find<PrayerRepository>();
 
-  final RxString selectedCategory = 'dua_morning'.obs;
+  final List<Map<String, String>> categories = [
+    {'key': 'all', 'icon': '📚', 'label': 'All Duas'},
+    {'key': 'favorites', 'icon': '⭐', 'label': 'Favorites'},
+    {'key': 'dua_morning', 'icon': '🌅', 'label': 'Morning'},
+    {'key': 'dua_evening', 'icon': '🌇', 'label': 'Evening'},
+    {'key': 'dua_sleeping', 'icon': '🛌', 'label': 'Sleeping & Waking'},
+    {'key': 'dua_toilet', 'icon': '🚪', 'label': 'Bathroom / Toilet'},
+    {'key': 'dua_eating', 'icon': '🍏', 'label': 'Food & Drinks'},
+    {'key': 'dua_travel', 'icon': '🚗', 'label': 'Travel & Vehicle'},
+    {'key': 'dua_protection', 'icon': '🛡️', 'label': 'Protection & Safety'},
+    {'key': 'dua_parents', 'icon': '👵👴', 'label': 'Parents & Family'},
+    {'key': 'dua_children', 'icon': '👶', 'label': 'Children'},
+    {'key': 'dua_rain', 'icon': '🌧️', 'label': 'Weather & Rain'},
+    {'key': 'dua_sickness', 'icon': '🤒', 'label': 'Health & Healing'},
+    {'key': 'dua_prayer', 'icon': '🕌', 'label': 'Prayer & Mosque'},
+    {'key': 'dua_daily', 'icon': '✨', 'label': 'Daily Manners'},
+  ];
+
+
+  final RxString selectedCategory = 'all'.obs;
   final RxString searchQuery = ''.obs;
   
   final RxList<DuaModel> allDuas = <DuaModel>[].obs;
   final RxList<String> bookmarkedIds = <String>[].obs;
-
-  final List<Map<String, String>> categories = [
-    {'key': 'dua_morning', 'icon': '🌅', 'label': 'dua_morning'},
-    {'key': 'dua_evening', 'icon': '🌇', 'label': 'dua_evening'},
-    {'key': 'dua_sleeping', 'icon': '🛌', 'label': 'dua_sleeping'},
-    {'key': 'dua_travel', 'icon': '🚗', 'label': 'dua_travel'},
-    {'key': 'dua_eating', 'icon': '🍏', 'label': 'dua_eating'},
-    {'key': 'dua_protection', 'icon': '🛡️', 'label': 'dua_protection'},
-    {'key': 'dua_parents', 'icon': '👵👴', 'label': 'dua_parents'},
-    {'key': 'dua_children', 'icon': '👶', 'label': 'dua_children'},
-    {'key': 'dua_rain', 'icon': '🌧️', 'label': 'dua_rain'},
-    {'key': 'dua_sickness', 'icon': '🤒', 'label': 'dua_sickness'},
-    {'key': 'favorites', 'icon': '⭐', 'label': 'favorites'},
-  ];
 
   @override
   void onInit() {
@@ -53,12 +58,15 @@ class DuaController extends GetxController {
     return bookmarkedIds.contains(id);
   }
 
+
   List<DuaModel> get filteredDuas {
     final query = searchQuery.value.trim().toLowerCase();
     final cat = selectedCategory.value;
 
     List<DuaModel> list = [];
-    if (cat == 'favorites') {
+    if (cat == 'all') {
+      list = List.from(allDuas);
+    } else if (cat == 'favorites') {
       list = allDuas.where((d) => bookmarkedIds.contains(d.id)).toList();
     } else {
       list = allDuas.where((d) => d.categoryKey == cat).toList();
@@ -66,6 +74,7 @@ class DuaController extends GetxController {
 
     if (query.isNotEmpty) {
       list = list.where((d) =>
+          d.title.toLowerCase().contains(query) ||
           d.translation.toLowerCase().contains(query) ||
           d.transliteration.toLowerCase().contains(query) ||
           d.arabic.contains(query)).toList();
@@ -73,4 +82,5 @@ class DuaController extends GetxController {
 
     return list;
   }
+
 }

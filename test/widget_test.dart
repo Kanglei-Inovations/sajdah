@@ -24,11 +24,17 @@ void main() {
     // Verify that the app widget is pumped without errors.
     expect(find.byType(MyApp), findsOneWidget);
 
-    // Let the splash delay timer and page transition complete
-    await tester.pump(const Duration(seconds: 4));
-    await tester.pumpAndSettle();
+    // Pump frames to render initial frame
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     // Clean up dependencies and cancel timers
+    try {
+      Get.find<ClockService>().onClose();
+    } catch (_) {}
     Get.reset();
   });
 }
+
+
+

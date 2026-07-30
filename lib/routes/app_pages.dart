@@ -4,9 +4,13 @@ import '../modules/splash/views/splash_view.dart';
 import '../modules/main/bindings/main_binding.dart';
 import '../modules/main/views/main_view.dart';
 
+import '../modules/timetable/bindings/timetable_binding.dart';
+import '../modules/timetable/views/timetable_view.dart';
+
 class AppRoutes {
   static const String splash = '/splash';
   static const String main = '/main';
+  static const String timetable = '/timetable';
 }
 
 class AppPages {
@@ -23,5 +27,12 @@ class AppPages {
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 600),
     ),
+    GetPage(
+      name: AppRoutes.timetable,
+      page: () => const TimetableView(),
+      binding: TimetableBinding(),
+      transition: Transition.rightToLeft,
+    ),
   ];
 }
+

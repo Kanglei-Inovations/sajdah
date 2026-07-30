@@ -23,7 +23,9 @@ class AppTranslations extends Translations {
           'nearby_mosque': 'Nearby Mosque',
           'coming_soon': 'Coming Soon',
           'home': 'Home',
+          'qibla': 'Qibla',
           'timetable': 'Time Table',
+
           'dua': 'Dua',
           'live': 'Live Event',
           'settings': 'Settings',

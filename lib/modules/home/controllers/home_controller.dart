@@ -8,13 +8,21 @@ import '../../../data/models/islamic_event.dart';
 import '../../../data/models/dua_model.dart';
 import '../../../data/repository/prayer_repository.dart';
 
+import '../../../data/models/mosque.dart';
+import '../../../data/repository/mosque_repository.dart';
+
 class HomeController extends GetxController {
   final ClockService _clockService = Get.find<ClockService>();
   final StorageService _storageService = Get.find<StorageService>();
   final NotificationService _notificationService = Get.find<NotificationService>();
   final PrayerRepository _repository = Get.find<PrayerRepository>();
+  final MosqueRepository _mosqueRepository = MosqueRepository();
+
+  final RxList<Mosque> nearbyMosques = <Mosque>[].obs;
+  final RxBool isMosquesLoading = false.obs;
 
   final RxList<IslamicEvent> todayTimeline = <IslamicEvent>[].obs;
+
   final Rxn<IslamicEvent> currentEvent = Rxn<IslamicEvent>();
   final Rxn<IslamicEvent> upcomingEvent = Rxn<IslamicEvent>();
 
@@ -29,7 +37,9 @@ class HomeController extends GetxController {
   // Key format: 'fajr', 'sunrise', 'zuhr', etc.
   final RxMap<String, String> prayerTracking = <String, String>{}.obs;
 
+  StorageService get storageService => _storageService;
   String get locationName => _storageService.locationName;
+
   String get hijriDate => _clockService.hijriDate.value;
   String get gregorianDate => _clockService.gregorianDate.value;
   String get greeting => _clockService.greetingKey.value.tr;
@@ -42,9 +52,11 @@ class HomeController extends GetxController {
     dailyHadith.value = _repository.getHadithOfTheDay();
     dailyDua.value = _repository.getDuaOfTheDay();
 
-    // Initialize events and tracking
+    // Initialize events, mosques, and tracking
     _refreshEvents(DateTime.now());
     _loadTracking();
+    loadNearbyMosques();
+
 
     // Set up alarm notification schedule
     _scheduleAlarms();
@@ -200,10 +212,27 @@ class HomeController extends GetxController {
     return '$hh:$mm:$ss';
   }
 
+  Future<void> loadNearbyMosques() async {
+    isMosquesLoading.value = true;
+    try {
+      final list = await _mosqueRepository.fetchNearbyMosques(
+        latitude: _storageService.latitude,
+        longitude: _storageService.longitude,
+      );
+      nearbyMosques.assignAll(list);
+    } catch (e) {
+      print('Error loading mosques: $e');
+    } finally {
+      isMosquesLoading.value = false;
+    }
+  }
+
   void refreshAll() {
     final now = DateTime.now();
     _refreshEvents(now);
     _loadTracking();
     _scheduleAlarms();
+    loadNearbyMosques();
   }
 }
+

@@ -1,5 +1,8 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+
 
 class StorageService extends GetxService {
   late GetStorage _box;
@@ -7,8 +10,58 @@ class StorageService extends GetxService {
   Future<StorageService> init() async {
     await GetStorage.init();
     _box = GetStorage();
+
+    // Auto-populate monthly timetable assets into storage for all 12 months
+    final months = [
+      'january', 'february', 'march', 'april', 'may', 'june',
+      'july', 'august', 'september', 'october', 'november', 'december'
+    ];
+
+
+
+
+
+
+
+
+
+
+    final Map<String, dynamic> combinedMap = Map<String, dynamic>.from(manualTimetable);
+    
+    for (final m in months) {
+      try {
+        final jsonString = await rootBundle.loadString('assets/data/${m}_timetable.json');
+        final List<dynamic> jsonList = jsonDecode(jsonString);
+        for (var item in jsonList) {
+          if (item is Map<String, dynamic> && item.containsKey('date')) {
+            final dateStr = item['date'].toString();
+            // Store if not manually overwritten
+            if (!combinedMap.containsKey(dateStr)) {
+              combinedMap[dateStr] = {
+                'sehri': item['sahri_loishinba'] ?? item['sehri'],
+                'fajr': item['fajar_namaz'] ?? item['fajr'],
+                'sunrise': item['numit_thokpa'] ?? item['sunrise'],
+                'ishraq': item['ishraq_namaz'],
+                'numit_yungba': item['numit_yungba'],
+                'zuhr': item['zuhar_namaz'] ?? item['zuhr'],
+                'asr': item['asar_namaz'] ?? item['asr'],
+                'makruh': item['makruh_matam'],
+                'maghrib': item['maghrib_namaz_iftar'] ?? item['maghrib'],
+                'isha': item['esha_namaz'] ?? item['isha'],
+              };
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback silently if asset is missing
+      }
+    }
+    saveManualTimetable(combinedMap);
+
+
     return this;
   }
+
 
   // Language Settings
   String get languageCode => _box.read('lang_code') ?? 'en';

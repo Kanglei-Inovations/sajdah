@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/main_controller.dart';
 import '../../home/views/home_view.dart';
-import '../../timetable/views/timetable_view.dart';
+import '../../qibla/views/qibla_view.dart';
 import '../../dua/views/dua_view.dart';
 import '../../live_event/views/live_event_view.dart';
 import '../../settings/views/settings_view.dart';
@@ -21,12 +21,13 @@ class MainView extends GetView<MainController> {
         physics: const NeverScrollableScrollPhysics(), // Prevent horizontal swipe gesture, tab navigation only
         children: const [
           HomeView(),
-          TimetableView(),
+          QiblaView(),
           DuaView(),
           LiveEventView(),
           SettingsView(),
         ],
       ),
+
       bottomNavigationBar: Obx(
         () => CustomBottomNavBar(
           currentIndex: controller.currentIndex.value,

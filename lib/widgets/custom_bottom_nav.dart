@@ -19,11 +19,12 @@ class CustomBottomNavBar extends StatelessWidget {
     
     final List<Map<String, dynamic>> items = [
       {'label': 'home'.tr, 'icon': '🏠'},
-      {'label': 'timetable'.tr, 'icon': '🕌'},
+      {'label': 'qibla'.tr, 'icon': '🧭'},
       {'label': 'dua'.tr, 'icon': '🤲'},
       {'label': 'live'.tr, 'icon': '📺'},
       {'label': 'settings'.tr, 'icon': '⚙'},
     ];
+
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),

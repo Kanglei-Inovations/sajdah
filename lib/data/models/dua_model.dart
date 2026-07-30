@@ -1,5 +1,6 @@
 class DuaModel {
   final String id;
+  final String title;
   final String categoryKey; // Key matching Translation e.g. 'dua_morning'
   final String arabic;
   final String transliteration;
@@ -9,6 +10,7 @@ class DuaModel {
 
   DuaModel({
     required this.id,
+    required this.title,
     required this.categoryKey,
     required this.arabic,
     required this.transliteration,
@@ -19,6 +21,7 @@ class DuaModel {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'title': title,
         'categoryKey': categoryKey,
         'arabic': arabic,
         'transliteration': transliteration,
@@ -29,6 +32,7 @@ class DuaModel {
 
   factory DuaModel.fromJson(Map<String, dynamic> json) => DuaModel(
         id: json['id'],
+        title: json['title'] ?? 'Dua',
         categoryKey: json['categoryKey'],
         arabic: json['arabic'],
         transliteration: json['transliteration'],
@@ -37,3 +41,4 @@ class DuaModel {
         isFavorite: json['isFavorite'] ?? false,
       );
 }
+

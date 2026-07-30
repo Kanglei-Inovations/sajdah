@@ -88,10 +88,20 @@ class DuaView extends GetView<DuaController> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  // Top strip: bookmark button
+                                  // Top Header: Title & Bookmark Star
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
+                                      Expanded(
+                                        child: Text(
+                                          dua.title,
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: isDark ? AppColors.secondary : AppColors.primary,
+                                          ),
+                                        ),
+                                      ),
                                       IconButton(
                                         icon: Icon(
                                           bookmarked ? Icons.star : Icons.star_border,
@@ -102,6 +112,7 @@ class DuaView extends GetView<DuaController> {
                                       ),
                                     ],
                                   ),
+                                  const SizedBox(height: 8),
                                   // Arabic text
                                   Container(
                                     width: double.infinity,
@@ -116,7 +127,7 @@ class DuaView extends GetView<DuaController> {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 14),
                                   // Transliteration
                                   Text(
                                     dua.transliteration,
@@ -138,13 +149,20 @@ class DuaView extends GetView<DuaController> {
                                     ),
                                   ),
                                   const SizedBox(height: 12),
-                                  // Reference
-                                  Text(
-                                    'Source: ${dua.reference}',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark ? AppColors.textDarkSecondary.withOpacity(0.7) : AppColors.textLightSecondary.withOpacity(0.7),
+                                  // Reference Badge
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? Colors.white.withOpacity(0.05) : AppColors.primary.withOpacity(0.06),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      'Ref: ${dua.reference}',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -153,6 +171,7 @@ class DuaView extends GetView<DuaController> {
                           );
                         },
                       );
+
                     }),
                   ),
                 ),

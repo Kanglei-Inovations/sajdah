@@ -134,26 +134,6 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
                               ),
                         ),
                       ),
-                      const SizedBox(height: 64),
-                      // Minimal Loading bar
-                      SizedBox(
-                        width: 120,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: const LinearProgressIndicator(
-                            color: AppColors.secondary,
-                            backgroundColor: Color(0xFF1B2E26),
-                            minHeight: 3,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'coming_soon'.tr + '...',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textDarkSecondary.withOpacity(0.5),
-                            ),
-                      ),
                     ],
                   ),
                 ),
@@ -164,4 +144,5 @@ class _SplashViewState extends State<SplashView> with SingleTickerProviderStateM
       ),
     );
   }
+
 }

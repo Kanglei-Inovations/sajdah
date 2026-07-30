@@ -73,9 +73,9 @@ class NotificationService extends GetxService {
         channelDescription: 'Notifications for obligatory prayer times',
         importance: Importance.max,
         priority: Priority.high,
-        sound: RawResourceAndroidNotificationSound('adhan'),
         playSound: true,
       );
+
 
       const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
         sound: 'adhan.caf',
@@ -98,14 +98,19 @@ class NotificationService extends GetxService {
         body = '${event.title} prayer started ${offset} minutes ago.';
       }
 
-      await _localNotifications.zonedSchedule(
-        id: notificationId++,
-        title: '🕌 ${event.title} Prayer',
-        body: body,
-        scheduledDate: tzScheduledTime,
-        notificationDetails: details,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      );
+      try {
+        await _localNotifications.zonedSchedule(
+          id: notificationId++,
+          title: '🕌 ${event.title} Prayer',
+          body: body,
+          scheduledDate: tzScheduledTime,
+          notificationDetails: details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+      } catch (e) {
+        print('Error scheduling notification for ${event.title}: $e');
+      }
     }
   }
 }
+

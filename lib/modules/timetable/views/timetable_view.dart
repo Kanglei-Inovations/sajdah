@@ -82,80 +82,145 @@ class TimetableView extends GetView<TimetableController> {
                 _buildSearchBar(context),
                 const SizedBox(height: 16),
 
-                // Timetable Header Label & Grid Table
+                // Timetable Header Label & Interactive Glass Cards List
                 Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 120), // Leave space for bottom nav
-                    child: GlassCard(
-                      borderRadius: 24,
-                      padding: EdgeInsets.zero,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(24),
-                        child: Obx(() {
-                          final data = controller.filteredTimetable;
-                          if (data.isEmpty) {
-                            return const Center(
-                              child: Text('No records found for this query.'),
-                            );
-                          }
+                  child: Obx(() {
+                    final data = controller.filteredTimetable;
+                    if (data.isEmpty) {
+                      return const Center(
+                        child: Text('No records found for this query.', style: TextStyle(color: Colors.grey)),
+                      );
+                    }
 
-                          return SingleChildScrollView(
-                            scrollDirection: Axis.vertical,
-                            physics: const BouncingScrollPhysics(),
-                            child: SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              physics: const BouncingScrollPhysics(),
-                              child: DataTable(
-                                horizontalMargin: 16,
-                                columnSpacing: 22,
-                                headingRowColor: MaterialStateProperty.resolveWith(
-                                  (states) => isDark 
-                                      ? Colors.white.withOpacity(0.04) 
-                                      : Colors.black.withOpacity(0.02),
-                                ),
-                                columns: [
-                                  DataColumn(label: Text('Date', style: _headerStyle(isDark))),
-                                  DataColumn(label: Text('Sehri', style: _headerStyle(isDark))),
-                                  DataColumn(label: Text('Fajr', style: _headerStyle(isDark))),
-                                  DataColumn(label: Text('Sunrise', style: _headerStyle(isDark))),
-                                  DataColumn(label: Text('Zuhr', style: _headerStyle(isDark))),
-                                  DataColumn(label: Text('Asr', style: _headerStyle(isDark))),
-                                  DataColumn(label: Text('Maghrib', style: _headerStyle(isDark))),
-                                  DataColumn(label: Text('Isha', style: _headerStyle(isDark))),
-                                ],
-                                rows: List.generate(data.length, (index) {
-                                  final row = data[index];
-                                  final isToday = row['isToday'] as bool;
-                                  
-                                  return DataRow(
-                                    color: MaterialStateProperty.resolveWith((states) {
-                                      if (isToday) {
-                                        return AppColors.primary.withOpacity(0.2);
-                                      }
-                                      return Colors.transparent;
-                                    }),
-                                    cells: [
-                                      DataCell(Text(
-                                        row['dayStr'], 
-                                        style: _cellStyle(isToday, isDark, isBold: true),
-                                      )),
-                                      DataCell(Text(row['sehri'], style: _cellStyle(isToday, isDark))),
-                                      DataCell(Text(row['fajr'], style: _cellStyle(isToday, isDark))),
-                                      DataCell(Text(row['sunrise'], style: _cellStyle(isToday, isDark))),
-                                      DataCell(Text(row['zuhr'], style: _cellStyle(isToday, isDark))),
-                                      DataCell(Text(row['asr'], style: _cellStyle(isToday, isDark))),
-                                      DataCell(Text(row['maghrib'], style: _cellStyle(isToday, isDark))),
-                                      DataCell(Text(row['isha'], style: _cellStyle(isToday, isDark))),
+                    return ListView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.only(bottom: 120),
+                      itemCount: data.length,
+                      itemBuilder: (context, index) {
+                        final row = data[index];
+                        final date = row['date'] as DateTime;
+                        final isToday = row['isToday'] as bool;
+                        final today = DateTime.now();
+                        final todayStart = DateTime(today.year, today.month, today.day);
+                        final itemStart = DateTime(date.year, date.month, date.day);
+                        final isPast = itemStart.isBefore(todayStart);
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 14),
+                          child: GlassCard(
+                            borderRadius: 20,
+                            border: isToday
+                                ? Border.all(color: AppColors.primary, width: 2)
+                                : (isPast
+                                    ? Border.all(color: Colors.transparent)
+                                    : Border.all(color: AppColors.secondary.withOpacity(0.3), width: 1)),
+                            padding: const EdgeInsets.all(16),
+                            child: Opacity(
+                              opacity: isPast ? 0.5 : 1.0,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Top Card Bar: Day & Date Badge + Today/Upcoming Tag
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                            decoration: BoxDecoration(
+                                              color: isToday
+                                                  ? AppColors.primary
+                                                  : (isDark
+                                                      ? Colors.white.withOpacity(0.08)
+                                                      : AppColors.primary.withOpacity(0.08)),
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: Text(
+                                              row['dayStr'],
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.bold,
+                                                color: isToday
+                                                    ? Colors.white
+                                                    : (isDark ? Colors.white : AppColors.textLightPrimary),
+                                              ),
+                                            ),
+                                          ),
+                                          if (isToday) ...[
+                                            const SizedBox(width: 8),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.primary.withOpacity(0.2),
+                                                borderRadius: BorderRadius.circular(10),
+                                                border: Border.all(color: AppColors.primary, width: 1),
+                                              ),
+                                              child: const Text(
+                                                'TODAY ⭐️',
+                                                style: TextStyle(
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w900,
+                                                  color: AppColors.primary,
+                                                ),
+                                              ),
+                                            ),
+                                          ] else if (!isPast) ...[
+                                            const SizedBox(width: 8),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.secondary.withOpacity(0.15),
+                                                borderRadius: BorderRadius.circular(10),
+                                              ),
+                                              child: const Text(
+                                                'UPCOMING',
+                                                style: TextStyle(
+                                                  fontSize: 9,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: AppColors.secondary,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                      Text(
+                                        'Manipur Timetable',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: isDark ? AppColors.textDarkSecondary : AppColors.textLightSecondary,
+                                        ),
+                                      ),
                                     ],
-                                  );
-                                }),
+                                  ),
+                                  const SizedBox(height: 14),
+
+                                  // Timetable Items Grid for this Date
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      _buildTimePill('Sahri', row['sehri'], isDark),
+                                      _buildTimePill('Fajr', row['fajr'], isDark, isObligatory: true),
+                                      _buildTimePill('Sunrise', row['sunrise'], isDark),
+                                      _buildTimePill('Ishraq', row['ishraq'], isDark),
+                                      _buildTimePill('Numit Yungba', row['numit_yungba'], isDark),
+                                      _buildTimePill('Zuhr', row['zuhr'], isDark, isObligatory: true),
+                                      _buildTimePill('Asr', row['asr'], isDark, isObligatory: true),
+                                      _buildTimePill('Makruh', row['makruh'], isDark, isWarning: true),
+                                      _buildTimePill('Maghrib', row['maghrib'], isDark, isObligatory: true),
+                                      _buildTimePill('Isha', row['isha'], isDark, isObligatory: true),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                          );
-                        }),
-                      ),
-                    ),
-                  ),
+                          ),
+                        );
+                      },
+                    );
+                  }),
                 ),
               ],
             ),
@@ -164,6 +229,49 @@ class TimetableView extends GetView<TimetableController> {
       ),
     );
   }
+
+  Widget _buildTimePill(String title, String? time, bool isDark, {bool isObligatory = false, bool isWarning = false}) {
+    Color bg = isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.04);
+    Color textColor = isDark ? Colors.white70 : AppColors.textLightPrimary;
+
+    if (isObligatory) {
+      bg = AppColors.primary.withOpacity(0.12);
+      textColor = AppColors.primary;
+    } else if (isWarning) {
+      bg = Colors.orange.withOpacity(0.12);
+      textColor = Colors.orange;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$title: ',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: isObligatory ? FontWeight.bold : FontWeight.normal,
+              color: textColor.withOpacity(0.8),
+            ),
+          ),
+          Text(
+            time ?? '--:--',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: textColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 
   Widget _buildMonthSelector(BuildContext context) {
     return GlassCard(

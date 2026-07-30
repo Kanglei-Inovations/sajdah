@@ -43,6 +43,12 @@ dependencies:
   timezone: ^0.11.0
   image_picker: ^1.2.3
   google_mlkit_text_recognition: ^0.16.0
+  http: ^1.2.1
+  url_launcher: ^6.3.0
+  flutter_qiblah: ^3.2.0
+
+
+
 
 dev_dependencies:
   flutter_test:
@@ -67,9 +73,11 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+  assets:
+    - assets/data/
+
+
+
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
