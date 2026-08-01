@@ -360,7 +360,7 @@ class HomeView extends GetView<HomeController> {
       final items = [...upcomingOrCurrentItems, ...passedItems];
 
       final double gridHeight =
-          ((items.length / 2).ceil()) * (68.0 + 10.0) - 10.0;
+          ((items.length / 2).ceil()) * (74.0 + 10.0) - 10.0;
 
       return SizedBox(
         height: gridHeight,
@@ -372,7 +372,7 @@ class HomeView extends GetView<HomeController> {
             crossAxisCount: 2,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            mainAxisExtent: 68,
+            mainAxisExtent: 74,
           ),
           itemBuilder: (context, index) {
             final item = items[index];
@@ -407,13 +407,13 @@ class HomeView extends GetView<HomeController> {
                 borderRadius: 16,
                 border: cardBorder,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
+                  horizontal: 10,
+                  vertical: 8,
                 ),
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: isCurrent
                             ? AppColors.primary.withValues(alpha: 0.2)
@@ -427,43 +427,47 @@ class HomeView extends GetView<HomeController> {
                         style: const TextStyle(fontSize: 16),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            item['title'] as String,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: isCurrent
-                                  ? FontWeight.w900
-                                  : FontWeight.bold,
-                              color: isCurrent
-                                  ? AppColors.primary
-                                  : (isDark
-                                        ? Colors.white
-                                        : AppColors.textLightPrimary),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              item['title'] as String,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: isCurrent
+                                    ? FontWeight.w900
+                                    : FontWeight.bold,
+                                color: isCurrent
+                                    ? AppColors.primary
+                                    : (isDark
+                                          ? Colors.white
+                                          : AppColors.textLightPrimary),
+                              ),
                             ),
-                          ),
-                          Text(
-                            item['time'] as String,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: isCurrent
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                              color: isCurrent
-                                  ? AppColors.primary
-                                  : (isDark
-                                        ? AppColors.textDarkSecondary
-                                        : AppColors.textLightSecondary),
+                            Text(
+                              item['time'] as String,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: isCurrent
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                color: isCurrent
+                                    ? AppColors.primary
+                                    : (isDark
+                                          ? AppColors.textDarkSecondary
+                                          : AppColors.textLightSecondary),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],

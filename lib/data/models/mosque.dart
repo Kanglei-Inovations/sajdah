@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 class Mosque {
   final String placeId;
   final String name;
@@ -31,26 +33,32 @@ class Mosque {
     return Mosque(
       placeId: map['place_id'] ?? '',
       name: map['name'] ?? 'Mosque / Masjid',
-      address: map['vicinity'] ?? map['formatted_address'] ?? 'Nearby Imphal',
+      address: map['vicinity'] ?? map['formatted_address'] ?? 'Nearby Location',
       latitude: lat,
       longitude: lng,
-      distanceKm: _calculateDistance(currentLat, currentLng, lat, lng),
+      distanceKm: calculateDistance(currentLat, currentLng, lat, lng),
       rating: (map['rating'] as num?)?.toDouble(),
       userRatingsTotal: map['user_ratings_total'] as int?,
     );
   }
 
-  static double _calculateDistance(
+  static double calculateDistance(
     double lat1,
     double lon1,
     double lat2,
     double lon2,
   ) {
-    if (lat1 == 0.0 || lon1 == 0.0 || lat2 == 0.0 || lon2 == 0.0) return 0.0;
-    const p = 0.017453292519943295; // Math.PI / 180
-    final dLat = (lat2 - lat1) * p;
-    final dLon = (lon2 - lon1) * p;
-    // Return distance in km
-    return (12742 * (dLat * dLat + dLon * dLon).abs()).clamp(0.5, 45.0);
+    if (lat1 == 0.0 || lon1 == 0.0 || lat2 == 0.0 || lon2 == 0.0) return 0.5;
+    final dLat = (lat2 - lat1) * math.pi / 180.0;
+    final dLon = (lon2 - lon1) * math.pi / 180.0;
+    final a =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(lat1 * math.pi / 180.0) *
+            math.cos(lat2 * math.pi / 180.0) *
+            math.sin(dLon / 2) *
+            math.sin(dLon / 2);
+    final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+    final dist = 6371.0 * c;
+    return dist < 0.1 ? 0.2 : double.parse(dist.toStringAsFixed(1));
   }
 }

@@ -47,8 +47,9 @@ class PrayerEngine {
   }
 
   static DateTime? _parseManualTime(DateTime date, String? timeStr) {
-    if (timeStr == null || timeStr.trim().isEmpty || timeStr == '--:--')
+    if (timeStr == null || timeStr.trim().isEmpty || timeStr == '--:--') {
       return null;
+    }
     try {
       var cleanStr = timeStr.trim().replaceAll(RegExp(r'\s+'), ' ');
       // Handle dot format e.g. "3.18 AM" -> "3:18 AM"

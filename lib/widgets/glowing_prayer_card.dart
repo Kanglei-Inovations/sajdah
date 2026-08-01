@@ -134,7 +134,7 @@ class _GlowingPrayerCardState extends State<GlowingPrayerCard>
           onTap: widget.onTap,
           child: Container(
             width: 120,
-            margin: const EdgeInsets.only(right: 12, top: 4, bottom: 8),
+            margin: const EdgeInsets.only(right: 12, top: 4, bottom: 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               boxShadow: glowShadows,
@@ -144,61 +144,69 @@ class _GlowingPrayerCardState extends State<GlowingPrayerCard>
               child: GlassCard(
                 borderRadius: 20,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
+                  horizontal: 10,
+                  vertical: 10,
                 ),
                 border: cardBorder,
                 gradient: cardBgColor != Colors.transparent
                     ? LinearGradient(colors: [cardBgColor, cardBgColor])
                     : null,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: SizedBox(
+                    width: 96,
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          widget.title,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: widget.status == 'current'
-                                ? AppColors.primary
-                                : (isDark
-                                      ? Colors.white
-                                      : AppColors.textLightPrimary),
-                          ),
-                        ),
-                        statusIcon,
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          formattedTime.split(' ')[0],
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: isDark
-                                ? Colors.white
-                                : AppColors.textLightPrimary,
-                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              widget.title,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: widget.status == 'current'
+                                    ? AppColors.primary
+                                    : (isDark
+                                          ? Colors.white
+                                          : AppColors.textLightPrimary),
+                              ),
+                            ),
+                            statusIcon,
+                          ],
                         ),
-                        Text(
-                          formattedTime.split(' ')[1],
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: isDark
-                                ? AppColors.textDarkSecondary
-                                : AppColors.textLightSecondary,
-                          ),
+                        const SizedBox(height: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              formattedTime.split(' ')[0],
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? Colors.white
+                                    : AppColors.textLightPrimary,
+                              ),
+                            ),
+                            Text(
+                              formattedTime.split(' ')[1],
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: isDark
+                                    ? AppColors.textDarkSecondary
+                                    : AppColors.textLightSecondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

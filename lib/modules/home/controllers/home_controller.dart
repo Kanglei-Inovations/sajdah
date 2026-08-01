@@ -224,6 +224,7 @@ class HomeController extends GetxController {
       final list = await _mosqueRepository.fetchNearbyMosques(
         latitude: _storageService.latitude,
         longitude: _storageService.longitude,
+        locationName: _storageService.locationName,
       );
       nearbyMosques.assignAll(list);
     } catch (e) {
